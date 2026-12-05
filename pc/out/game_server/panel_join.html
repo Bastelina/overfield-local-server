@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>开放空间 · 加入方只读状态</title>
+<link rel="icon" type="image/png" href="/icon.png?v=3">
+<style>
+:root{--bg:#070b14;--card:#111c2e;--line:#21314b;--text:#e7eefb;--muted:#8ea2bf;--dim:#5e718d;--accent:#63e6be;--blue:#73a7ff;--warn:#ffd166}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%}
+body{background:radial-gradient(900px 550px at 10% -10%,rgba(115,167,255,.18),transparent 60%),linear-gradient(160deg,#070b14,#0b1220 60%,#080d17);color:var(--text);font:14px/1.55 "Microsoft YaHei","Segoe UI",system-ui,sans-serif;padding:24px}
+.wrap{max-width:980px;margin:0 auto}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.mark{width:44px;height:44px;border-radius:13px;display:block;overflow:hidden;flex:0 0 auto;background:linear-gradient(135deg,var(--accent),var(--blue))}
+.mark img{width:100%;height:100%;object-fit:cover;display:block}
+h1{font-size:19px;margin:0}h1 span{color:var(--muted);font-size:12px;font-weight:500;margin-left:5px}
+.top p{margin:2px 0 0;color:var(--dim);font-size:12px}
+.pills{margin-left:auto;display:flex;gap:7px;flex-wrap:wrap}
+.pill{border:1px solid var(--line);background:rgba(17,28,46,.85);border-radius:999px;padding:6px 10px;color:var(--muted);font-size:12px}
+.pill b{color:var(--text)}
+.notice{border:1px solid rgba(255,209,102,.25);background:rgba(255,209,102,.06);border-radius:14px;padding:14px 16px;margin-bottom:16px;color:#e9d9a8;font-size:12px;line-height:1.8}
+.notice b{color:var(--warn)}
+.card{background:linear-gradient(180deg,rgba(17,28,46,.94),rgba(12,20,34,.94));border:1px solid var(--line);border-radius:16px;padding:17px;box-shadow:0 18px 50px rgba(0,0,0,.25)}
+.head{display:flex;align-items:center;gap:10px;margin-bottom:13px}
+.head h2{font-size:14px;margin:0}
+.badge{margin-left:auto;font-size:11px;color:var(--accent);border:1px solid rgba(99,230,190,.2);background:rgba(99,230,190,.08);border-radius:999px;padding:2px 8px}
+.players{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:9px}
+.player{background:rgba(20,34,56,.7);border:1px solid var(--line);border-radius:13px;padding:12px;display:flex;gap:10px;align-items:flex-start}
+.avatar{width:34px;height:34px;border-radius:11px;background:linear-gradient(145deg,#26456f,#172b49);display:grid;place-items:center;font-weight:800;color:#cfe0ff;flex:0 0 auto;border:1px solid #355277}
+.name{font-weight:800;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.name span{color:var(--dim);font-weight:500;font-size:11px;margin-left:4px}
+.meta{color:var(--muted);font-size:11px;margin-top:2px}
+.chips{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px}
+.mini{font-size:11px;color:#b8c9e4;background:rgba(7,12,22,.45);border:1px solid rgba(47,68,101,.55);border-radius:7px;padding:2px 6px}
+.empty{color:var(--dim);font-size:12px;text-align:center;padding:18px;border:1px dashed var(--line);border-radius:12px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--accent);margin-top:4px;flex:0 0 auto}
+.dot.off{background:var(--dim)}
+.foot{color:var(--dim);font-size:11px;text-align:center;margin-top:16px}
+.restart{border:1px solid rgba(99,230,190,.35);background:rgba(99,230,190,.08);color:var(--accent);border-radius:999px;padding:6px 11px;font-size:12px;font-weight:700;cursor:pointer}
+.restart:hover{background:rgba(99,230,190,.14)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="mark"><img src="/icon.png?v=3" alt="开放空间"></div>
+    <div><h1>加入方 <span>只读状态</span></h1><p>这是加入方本机的 join 服务，没有管理权限</p></div>
+    <div class="pills">
+      <span class="pill">模式 <b>{{ROLE_LABEL}}</b></span>
+      <span class="pill">构建 <b>{{BUILD}}</b></span>
+      <span class="pill">在线 <b id="online">0</b></span>
+      <button class="restart" id="restartClientBtn">重启我的客户端</button>
+    </div>
+  </div>
+
+  <div class="notice">
+    <b>只读：</b>发物品、重置存档、改卡池等操作只能在房主本机的控制面板完成。
+    这里只显示当前连接/房间状态，不能修改任何数据。
+    要查看房主房间，请回到启动器 WebUI 点「房主状态」（走房主的 {{REG_PORT}} 只读接口）。<br>
+    右上角「重启我的客户端」只关闭并重开你自己这台机器的游戏，不影响房主服务端。
+  </div>
+
+  <div class="card">
+    <div class="head"><h2>本机在线玩家</h2><span class="badge" id="count">0</span></div>
+    <div class="players" id="players"><div class="empty">还没有玩家登录</div></div>
+  </div>
+
+  <div class="foot">网关 127.0.0.1:{{TCP_PORT}} · 本页面仅监听 127.0.0.1</div>
+</div>
+<script>
+const $ = s => document.querySelector(s);
+function esc(v){return String(v == null ? '' : v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function short(v){const n=Number(v||0);if(n>=100000000)return (n/100000000).toFixed(1)+'亿';if(n>=10000)return (n/10000).toFixed(1)+'万';return n.toLocaleString('zh-CN');}
+function scene(id){return Number(id)===9999?'主城 9999':'场景 '+esc(id);}
+async function refresh(){
+  try{
+    const r = await (await fetch('/api/status',{cache:'no-store'})).json();
+    const ss = r.sessions || [];
+    $('#online').textContent = ss.length; $('#count').textContent = ss.length;
+    $('#players').innerHTML = ss.length ? ss.map(s=>{
+      const c=s.currency||{};
+      return '<div class="player"><div class="avatar">'+esc((s.name||'?').slice(0,1))+'</div>'+
+        '<div style="min-width:0;flex:1"><div class="name">'+esc(s.name||'未命名')+'<span>#'+esc(s.uid)+'</span></div>'+
+        '<div class="meta">Lv.'+esc(s.level)+' · '+scene(s.scene)+' / '+esc(s.channel)+' · 队友 '+esc(s.peers||0)+'</div>'+
+        '<div class="chips"><span class="mini">🪙 '+short(c['101'])+'</span><span class="mini">💠 '+short(c['102'])+'</span><span class="mini">🎟️ '+short(c['104'])+'</span></div></div>'+
+        '<i class="dot '+(s.logged_in?'':'off')+'"></i></div>';
+    }).join('') : '<div class="empty">还没有玩家登录</div>';
+  }catch(e){$('#players').innerHTML='<div class="empty">读取状态失败</div>';}
+}
+async function restartClient(){
+  if (!confirm('重启本机游戏客户端？会关闭当前游戏窗口并重新启动，不影响房主服务端。')) return;
+  try{
+    const r = await fetch('/api/restart_client', {method:'POST'});
+    const d = await r.json().catch(()=>({}));
+    if (!r.ok) throw new Error(d.error || ('HTTP '+r.status));
+    alert('客户端重启中，稍等游戏窗口重新出现。');
+  }catch(e){ alert('重启失败：'+e.message); }
+}
+document.getElementById('restartClientBtn').onclick = restartClient;
+refresh();setInterval(refresh,4000);
+</script>
+</body>
+</html>

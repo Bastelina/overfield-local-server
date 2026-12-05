@@ -1,0 +1,19 @@
+{
+  "_说明": "本地服初始档案。修改后重启服务器并对新角色重新登录生效。player_name=玩家名；backpack_num=初始物品；char_level=角色等级；team=初始队伍；starter_chars=初始拥有的角色（留空则由抽卡获得其他角色）；resource_boost=true 会把货币/体力类资源放大，方便单机体验。",
+  "player_name": "本地玩家",
+  "region_name": "local_main",
+  "main_data": {
+    "level": 5,
+    "exp": 100,
+    "head": 9004,
+    "phone_background": 8000
+  },
+  "resource_boost": true,
+  "starter_chars": [
+    101001,
+    102001,
+    201001
+  ],
+  "roster_level": 1,
+  "teleport_keys": true
+}

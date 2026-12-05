@@ -1,0 +1,272 @@
+=== SupplyBoxRewardRsp ===
+StatusCode status = 1
+    int64 nextRewardTime = 2
+   rep  ItemDetail items = 3
+
+=== PlayerLevelRewardRsp ===
+StatusCode status = 1
+    uint32 level = 2
+   rep  ItemDetail items = 3
+
+=== PlayerLevelRewardReq ===
+uint32 level = 1
+
+=== PetCaptureRsp ===
+StatusCode status = 1
+    bool success = 2
+   rep  ItemDetail items = 3
+
+=== GetPetRsp ===
+StatusCode status = 1
+   rep  PetInstance pets = 2
+    uint32 totalNum = 3
+    uint32 endIndex = 4
+
+=== FishingRsp ===
+StatusCode status = 1
+    bool isCancel = 2
+    FishingEventResult fishingEventResult = 3
+
+=== SceneTransmitRsp ===
+StatusCode status = 1
+    uint32 scene_id = 2
+    uint32 channel_id = 3
+    uint32 channel_label = 4
+
+=== TransmitSceneRsp ===
+StatusCode status = 1
+    uint32 scene_id = 2
+    uint32 channel_id = 3
+
+=== GatherRsp ===
+StatusCode status = 1
+    uint32 index = 2
+   rep  ItemDetail items = 3
+    GroupGatherLimit groupGatherLimit = 4
+    SceneGatherLimit sceneGatherLimit = 5
+    uint32 itemLevel = 6
+
+=== TreasureBoxOpenRsp ===
+StatusCode status = 1
+   rep  ItemDetail items = 2
+    int64 nextRefreshTime = 3
+
+=== TreasureBoxPickupRsp ===
+StatusCode status = 1
+   rep  ItemDetail items = 2
+
+=== BossRushStartBattleRsp ===
+StatusCode status = 1
+    uint32 season_id = 2
+    int32 stage_index = 3
+    int64 battle_start_time = 4
+
+=== GachaRecordRsp ===
+StatusCode status = 1
+    uint32 gachaId = 2
+    uint32 page = 3
+    uint32 totalPage = 4
+   rep  PlayerGachaRecord records = 5
+
+=== AcceptQuestRsp ===
+StatusCode status = 1
+    Quest quest = 2
+
+=== ClaimQuestRewardRsp ===
+StatusCode status = 1
+    Quest quest = 2
+   rep  ItemDetail items = 3
+    RandomQuestBonus randomQuestBonus = 4
+
+=== CharacterLevelUpRsp ===
+StatusCode status = 1
+    uint32 charId = 2
+    uint32 level = 3
+    uint32 exp = 4
+
+=== CharacterStarUpRsp ===
+StatusCode status = 1
+    uint32 charId = 2
+    uint32 star = 3
+   rep  ItemDetail items = 4
+
+=== CharacterLevelBreakRsp ===
+StatusCode status = 1
+    uint32 charId = 2
+    uint32 level = 3
+    uint32 exp = 4
+    uint32 maxLevel = 5
+
+=== CharacterSkillLevelUpRsp ===
+StatusCode status = 1
+    uint32 char_id = 2
+   rep  ItemDetail items = 3
+    CharacterSkill skill = 4
+
+=== PlayerAbilityLevelUpRsp ===
+StatusCode status = 1
+    PlayerAbility ability = 2
+   rep  ItemDetail items = 3
+
+=== UpdateCharacterAppearanceRsp ===
+StatusCode status = 1
+    uint32 charId = 2
+    CharacterAppearance appearance = 3
+
+=== CharacterEquipUpdateRsp ===
+StatusCode status = 1
+   rep  Character character = 2
+   rep  ItemDetail items = 3
+
+=== GetAllCharacterEquipRsp ===
+StatusCode status = 1
+   rep  ItemDetail items = 2
+
+### FlagBattleEnterReq NOT FOUND
+### FlagBattleEnterRsp NOT FOUND
+### BattleDefenderInfoReq NOT FOUND
+### BattleDefenderInfoRsp NOT FOUND
+
+=== WeaponStrengthRsp ===
+StatusCode status = 1
+    uint32 weaponInstanceId = 2
+    uint32 strengthLevel = 3
+
+=== ShopInfoRsp ===
+StatusCode status = 1
+    uint32 shopId = 2
+   rep  ShopGrid grids = 3
+
+=== ShopBuyRsp ===
+StatusCode status = 1
+    uint32 shopId = 2
+    ShopGrid grids = 3
+   rep  ItemDetail items = 5
+
+=== ItemUseRsp ===
+StatusCode status = 1
+   rep  ItemDetail items = 2
+    uint32 dungeonId = 3
+
+=== MakePropRsp ===
+StatusCode status = 1
+    LifeCommonResult lifeCommonResult = 2
+
+=== LifeSkillLevelUpRsp ===
+StatusCode status = 1
+    LifeSkill lifeSkills = 2
+   rep  ItemDetail items = 3
+    bool is_force_study = 4
+
+=== GachaRsp ===
+StatusCode status = 1
+   rep  ItemDetail items = 2
+    GachaInfo info = 3
+
+=== LifeSkillLevelUpReq ===
+LifeType life_type = 1
+    uint32 skill_id = 2
+    bool is_force_study = 3
+
+=== AreaLevelUpRsp ===
+StatusCode status = 1
+    AreaData area = 2
+   rep  ItemDetail items = 3
+   rep  Achieve achieves = 4
+
+=== QuestNotice ===
+StatusCode status = 1
+   rep  Quest quests = 2
+    DailyQuestBonus dailyQuestDayBonusInfo = 3
+    RandomQuestBonus randomQuestBonusInfo = 4
+
+=== SceneProcessListRsp ===
+StatusCode status = 1
+   rep  SceneProcess sceneProcessList = 2
+
+=== CharacterReviveReq ===
+uint32 character_id = 1
+
+=== CharacterDeadReq ===
+uint32 character_id = 1
+
+=== FishingReq ===
+bool is_cancel = 1
+    uint32 fishing_box_id = 2
+    uint32 fishing_rod_id = 3
+    uint32 fishing_pond_id = 4
+
+=== GatherReq ===
+GatherItem gatherItem = 1
+
+=== TreasureBoxOpenReq ===
+TreasureBoxType boxType = 1
+    uint32 treasureBoxIndex = 2
+    TreasureBoxLocType loc_type = 3
+
+=== AcceptQuestReq ===
+uint32 questId = 1
+    EQuestType questType = 2
+
+=== ClaimQuestRewardReq ===
+uint32 questId = 1
+    EQuestType questType = 2
+
+=== BossRushStartBattleReq ===
+uint32 season_id = 1
+
+=== PlayerAbilityLevelUpReq ===
+uint32 abilityId = 1
+
+=== UpdateCharacterAppearanceReq ===
+uint32 charId = 1
+    CharacterAppearance appearance = 2
+
+=== CharacterEquipUpdateReq ===
+uint32 charId = 1
+    EquipmentPreset equipmentPreset = 2
+
+=== GetAllCharacterEquipReq ===
+
+
+=== WeaponStrengthReq ===
+uint32 weaponInstanceId = 1
+
+=== MakePropReq ===
+uint32 make_id = 1
+
+=== CookingFoodReq ===
+uint32 food_id = 1
+    bool hasCampFire = 2
+
+=== CookingFoodRsp ===
+StatusCode status = 1
+    LifeCommonResult lifeCommonResult = 2
+
+=== HandicraftReq ===
+uint32 handicraft_id = 1
+
+=== HandicraftRsp ===
+StatusCode status = 1
+    LifeCommonResult lifeCommonResult = 2
+
+=== SewingReq ===
+uint32 Sewing_id = 1
+
+=== SewingRsp ===
+StatusCode status = 1
+    LifeCommonResult lifeCommonResult = 2
+
+=== GachaFullPickReq ===
+uint32 gachaId = 1
+    uint32 itemId = 2
+
+=== GachaFullPickRsp ===
+StatusCode status = 1
+   rep  ItemDetail item = 2
+
+=== GachaReq ===
+uint32 gachaId = 1
+    bool isSingle = 2
+
+MISSING: PlayerPingReq, PlayerPingRsp, GmCodeReq, GmCodeRsp, LifeSkill, LifeCommonResult, SupplyBoxInfoRsp, PlayerEnergyInfoRsp, PlayerEnergyBuyRsp, PlayerEnergyBuyReq, PetInstance, FishingEventResult, PlayerAbility, AreaData, GetMailsRsp, OperateMailsRsp, MailBriefData, BossRushFinishBattleReq, BossRushFinishBattleRsp, BossRushInfoRsp, BossRushStageInfo, PlayerGachaRecord, Quest, Condition, RandomQuestBonus, DailyQuestBonus, FlagBattleData, DynamicTreasureBoxBaseData, BattleEncounterData, CharacterSkill, CharacterAppearance, EquipmentPreset, ShopGrid, SupplyBoxInfoReq, GachaInfo, ItemDetail, ItemInfo, BaseItem, PlayerEnergyInfoReq, SceneProcess, CharacterReviveRsp, CharacterDeadRsp, GatherItem, GetMailsReq, OperateMailsReq, BossRushInfoReq, ShopInfoReq, GachaListReq, OptionalUpPoolItemReq, OptionalUpPoolItemRsp, BossRushStage, SeasonalMiniGames

@@ -1,0 +1,1636 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>开放空间 · 房主控制台</title>
+<link rel="icon" type="image/png" href="/icon.png?v=3">
+<style>
+:root{
+  --bg:#070b14; --bg2:#0b1220; --panel:#0e1727; --card:#111c2e; --card2:#142238;
+  --line:#2a3d59; --line2:#3b5680; --text:#eef4ff; --muted:#a7b9d4; --dim:#7488a6;
+  --accent:#63e6be; --blue:#73a7ff; --purple:#b392ff; --warn:#ffd166; --danger:#ff7b72;
+  --shadow:0 18px 50px rgba(0,0,0,.28);
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{
+  background:
+    radial-gradient(1100px 650px at 8% -10%, rgba(65,120,255,.18), transparent 60%),
+    radial-gradient(900px 600px at 100% 0%, rgba(99,230,190,.10), transparent 55%),
+    linear-gradient(160deg,var(--bg),var(--bg2) 55%,#080d17);
+  color:var(--text);
+  font:14px/1.5 "Microsoft YaHei","PingFang SC","Segoe UI",system-ui,sans-serif;
+  letter-spacing:.1px;
+}
+button,input,select{font:inherit}
+button{cursor:pointer}
+a{color:var(--blue)}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-thumb{background:#263a59;border-radius:9px}
+::-webkit-scrollbar-track{background:transparent}
+
+.topbar{
+  max-width:1500px;margin:0 auto;padding:22px 22px 0;
+  display:flex;align-items:center;gap:18px;flex-wrap:wrap;
+}
+.brand{display:flex;align-items:center;gap:13px;min-width:250px}
+.brand-mark{
+  width:46px;height:46px;border-radius:14px;display:block;overflow:hidden;flex:0 0 auto;
+  background:linear-gradient(135deg,var(--accent),var(--blue));
+  box-shadow:0 0 0 1px rgba(255,255,255,.14) inset,0 10px 30px rgba(99,230,190,.18);
+}
+.brand-mark img{width:100%;height:100%;object-fit:cover;display:block}
+.brand h1{font-size:19px;margin:0;font-weight:800;letter-spacing:.2px}
+.brand h1 span{color:var(--muted);font-weight:500;font-size:13px;margin-left:5px}
+.brand p{margin:2px 0 0;color:var(--dim);font-size:12px}
+.top-status{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}
+.pill{
+  display:inline-flex;align-items:center;gap:7px;padding:7px 11px;border-radius:999px;
+  background:#111d30;border:1px solid var(--line);color:var(--muted);
+  font-size:12px;white-space:nowrap;backdrop-filter:blur(10px);
+}
+.pill b{color:var(--text);font-weight:700}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px rgba(99,230,190,.10)}
+.dot.warn{background:var(--warn);box-shadow:0 0 0 4px rgba(255,209,102,.10)}
+.refresh{
+  border:1px solid var(--line);background:#111d30;color:var(--text);
+  border-radius:10px;padding:7px 12px;font-size:12px;transition:.18s;
+}
+.refresh:hover{border-color:var(--line2);background:var(--card2)}
+.refresh.danger{color:#ffd9d6;border-color:rgba(255,123,114,.35)}
+.refresh.danger:hover{background:rgba(255,123,114,.10)}
+
+.layout{max-width:1500px;margin:0 auto;padding:18px 22px 52px;display:grid;grid-template-columns:318px minmax(0,1fr);gap:18px}
+.sidebar{display:flex;flex-direction:column;gap:16px;min-width:0}
+.panel,.card{
+  background:linear-gradient(180deg,#121f33,#0d1727);
+  border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);
+}
+.panel{padding:15px}
+.panel-head,.card-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.panel-head h2,.card-head h2{font-size:14px;margin:0;font-weight:800;letter-spacing:.2px}
+.panel-head .badge,.card-head .badge{
+  margin-left:auto;background:rgba(99,230,190,.10);color:var(--accent);
+  border:1px solid rgba(99,230,190,.18);border-radius:999px;padding:2px 9px;font-size:11px;
+  white-space:nowrap;
+}
+.player-list{display:flex;flex-direction:column;gap:9px;max-height:46vh;overflow:auto;padding-right:2px}
+.player{
+  width:100%;text-align:left;color:var(--text);background:#15253d;
+  border:1px solid var(--line);border-radius:13px;padding:11px;display:flex;gap:10px;align-items:flex-start;
+  transition:.18s;position:relative;
+}
+.player:hover{border-color:#385884;background:rgba(24,42,69,.9);transform:translateY(-1px)}
+.player.sel{border-color:rgba(99,230,190,.65);background:linear-gradient(135deg,rgba(99,230,190,.10),rgba(20,34,56,.85));box-shadow:0 0 0 1px rgba(99,230,190,.16) inset}
+.avatar{
+  width:34px;height:34px;border-radius:11px;background:linear-gradient(145deg,#26456f,#172b49);
+  display:grid;place-items:center;font-weight:800;color:#cfe0ff;flex:0 0 auto;border:1px solid #355277;
+}
+.player-main{min-width:0;flex:1}
+.player-name{font-size:13px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.player-name span{color:var(--dim);font-weight:500;font-size:11px;margin-left:4px}
+.player-meta{color:var(--muted);font-size:11px;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.player-chips{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px}
+.mini{font-size:11px;color:#b8c9e4;background:rgba(7,12,22,.45);border:1px solid rgba(47,68,101,.55);border-radius:7px;padding:2px 6px}
+.online{width:8px;height:8px;border-radius:50%;background:var(--accent);margin-top:4px;flex:0 0 auto}
+.online.off{background:var(--dim)}
+.empty{color:var(--dim);font-size:12px;padding:14px 8px;text-align:center;border:1px dashed var(--line);border-radius:12px}
+.server-lines{display:grid;gap:7px;font-size:12px}
+.server-lines div{display:flex;justify-content:space-between;gap:12px;color:var(--muted)}
+.server-lines .ips-row{display:block}
+.server-lines .ips-row .ips{text-align:left;margin-top:3px}
+.server-lines b{color:var(--text);font-weight:600;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.server-lines .ips{display:block;color:var(--muted);word-break:break-all;text-align:right;font-size:11px;line-height:1.5}
+
+.content{min-width:0}
+.tabbar{display:flex;gap:7px;background:rgba(10,17,29,.72);border:1px solid var(--line);padding:5px;border-radius:13px;width:max-content;max-width:100%;margin-bottom:16px;overflow:auto}
+.tab{
+  border:0;background:transparent;color:var(--muted);padding:8px 16px;border-radius:9px;
+  font-weight:700;font-size:13px;white-space:nowrap;transition:.18s;
+}
+.tab:hover{color:var(--text);background:rgba(255,255,255,.03)}
+.tab.active{background:linear-gradient(135deg,rgba(99,230,190,.17),rgba(115,167,255,.12));color:var(--accent);box-shadow:0 0 0 1px rgba(99,230,190,.15) inset}
+.tab-page{display:none}
+.tab-page.active{display:block;animation:fade .2s ease}
+@keyframes fade{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+.grid2{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(300px,.75fr);gap:16px}
+.card{padding:17px}
+.card-head h2{font-size:15px}
+.sub{color:var(--muted);font-size:12px}
+.field-row{display:grid;grid-template-columns:1fr 150px;gap:10px}
+label.field{display:block;color:var(--muted);font-size:11px;margin-bottom:5px}
+input,select{
+  width:100%;background:rgba(7,12,22,.58);border:1px solid var(--line);border-radius:10px;
+  color:var(--text);padding:9px 10px;outline:none;transition:.18s;
+}
+input:focus,select:focus{border-color:rgba(99,230,190,.65);box-shadow:0 0 0 3px rgba(99,230,190,.08)}
+input::placeholder{color:#52657f}
+.amount-row{display:flex;gap:6px;flex-wrap:wrap;margin:9px 0 0}
+.chip{
+  border:1px solid var(--line);background:#172a45;color:#c6d6ee;
+  border-radius:8px;padding:5px 9px;font-size:11px;transition:.18s;
+}
+.chip:hover{border-color:var(--line2);color:var(--text)}
+.chip.active{border-color:rgba(99,230,190,.5);color:var(--accent);background:rgba(99,230,190,.08)}
+.search{margin:14px 0 10px;position:relative}
+.search input{padding-left:32px}
+.search:before{content:"⌕";position:absolute;left:11px;top:7px;color:var(--dim);font-size:17px}
+.item-groups{max-height:none;overflow:visible;padding-right:3px}
+.item-group-title{color:var(--dim);font-size:11px;font-weight:700;margin:12px 0 7px;letter-spacing:.8px}
+.item-group-title:first-child{margin-top:0}
+.item-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(136px,1fr));gap:7px}
+.item{
+  display:flex;gap:8px;align-items:center;text-align:left;color:var(--text);
+  background:#15253d;border:1px solid var(--line);border-radius:10px;padding:8px;transition:.16s;min-width:0;
+}
+.item:hover{border-color:#385884;background:rgba(24,42,69,.9)}
+.item.sel{border-color:rgba(99,230,190,.62);background:rgba(99,230,190,.08)}
+.item-icon{font-size:11px;width:23px;height:23px;border-radius:7px;display:grid;place-items:center;text-align:center;flex:0 0 auto;font-weight:800;color:#bfe0ff;background:rgba(115,167,255,.13);border:1px solid rgba(115,167,255,.18)}
+.item-text{min-width:0}
+.item-text b{display:block;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item-text small{display:block;color:var(--dim);font-size:10px;margin-top:1px}
+.grant-bottom{display:grid;grid-template-columns:1fr 138px;gap:10px;align-items:end;margin-top:13px;padding-top:13px;border-top:1px solid rgba(33,49,75,.75)}
+.btn{
+  border:1px solid var(--line);background:rgba(20,34,56,.72);color:var(--text);
+  border-radius:10px;padding:9px 13px;font-weight:700;font-size:12px;transition:.18s;
+}
+.btn:hover{border-color:var(--line2);background:var(--card2)}
+.btn.primary{border-color:transparent;color:#06151a;background:linear-gradient(135deg,var(--accent),#6fb9ff);box-shadow:0 8px 22px rgba(99,230,190,.15)}
+.btn.primary:hover{filter:brightness(1.06)}
+.btn.danger{color:#ffd9d6;border-color:rgba(255,123,114,.36);background:rgba(255,123,114,.08)}
+.btn.danger:hover{background:rgba(255,123,114,.14)}
+.btn.small{padding:6px 10px;font-size:11px;border-radius:8px}
+.target{display:inline-flex;align-items:center;gap:7px;color:var(--muted);font-size:12px;background:rgba(7,12,22,.42);border:1px solid var(--line);border-radius:999px;padding:4px 9px}
+.target b{color:var(--text)}
+.detail-name{font-size:18px;font-weight:900;margin:3px 0 1px}
+.detail-meta{color:var(--muted);font-size:12px;margin-bottom:12px}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stat{background:#0e1a2c;border:1px solid rgba(42,61,89,.8);border-radius:10px;padding:9px 10px}
+.stat span{display:block;color:var(--dim);font-size:10px;margin-bottom:3px}
+.stat b{font-size:14px;font-variant-numeric:tabular-nums}
+.section-label{font-size:11px;color:var(--dim);font-weight:800;letter-spacing:.8px;margin:15px 0 8px}
+.combo-row{display:flex;gap:7px;flex-wrap:wrap}
+.toolbar{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.seg{display:flex;background:rgba(7,12,22,.5);border:1px solid var(--line);border-radius:9px;padding:3px}
+.seg button{border:0;background:transparent;color:var(--muted);padding:6px 9px;border-radius:6px;font-size:11px;font-weight:700}
+.seg button.active{background:rgba(99,230,190,.12);color:var(--accent)}
+.time-input{max-width:190px}
+.pool-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:10px;margin-top:14px}
+.pool{
+  position:relative;background:linear-gradient(155deg,rgba(24,42,69,.82),rgba(13,22,37,.92));
+  border:1px solid var(--line);border-radius:13px;padding:12px;min-width:0;
+}
+.pool.live{border-color:rgba(99,230,190,.24)}
+.pool.off{opacity:.55}
+.pool.picked{opacity:1;border-color:rgba(115,167,255,.72)!important;background:linear-gradient(155deg,rgba(33,61,98,.9),rgba(15,27,46,.94));box-shadow:0 0 0 1px rgba(115,167,255,.18) inset}
+.pool{cursor:pointer}
+.pick{width:15px;height:15px;border-radius:5px;border:1px solid #38537a;display:grid;place-items:center;font-size:10px;color:#06121a;background:transparent;flex:0 0 auto}
+.pool.picked .pick{background:var(--blue);border-color:var(--blue)}
+.force-badge{font-size:9px;font-weight:800;border-radius:4px;padding:1px 5px;margin-left:3px}
+.force-badge.open{color:#ffd166;background:rgba(255,209,102,.10);border:1px solid rgba(255,209,102,.28)}
+.force-badge.close{color:#ff9b94;background:rgba(255,123,114,.09);border:1px solid rgba(255,123,114,.25)}
+.batchbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:13px;padding:9px 11px;border:1px solid var(--line);border-radius:11px;background:rgba(7,12,22,.35)}
+.batch-left{display:flex;align-items:center;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:11px}
+.batch-left b{color:var(--accent)}
+.batch-actions{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+.legend{display:inline-flex;align-items:center;gap:5px;color:var(--dim);font-size:10px}
+.legend i{width:7px;height:7px;border-radius:50%;display:inline-block}
+.legend .on{background:var(--accent)}
+.legend .off{background:#52657f}
+.pool-top{display:flex;align-items:center;gap:6px;margin-bottom:6px}
+.kind{font-size:10px;font-weight:800;color:#bcd2ff;background:rgba(115,167,255,.12);border:1px solid rgba(115,167,255,.2);padding:2px 6px;border-radius:5px}
+.live-badge{margin-left:auto;font-size:10px;color:var(--accent)}
+.live-badge.off{color:var(--dim)}
+.pool h3{font-size:14px;margin:0 0 1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pool-id{color:var(--dim);font-size:10px;font-variant-numeric:tabular-nums}
+.pool-up{color:#b9c9e4;font-size:11px;margin:8px 0 2px;min-height:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pool-dates{color:var(--dim);font-size:10px;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pool .btn{margin-top:9px;width:100%}
+.pool-actions{display:flex;gap:6px;margin-top:9px}
+.pool-actions .btn{margin-top:0;width:auto;flex:1;padding-left:6px;padding-right:6px}
+.custom-tag{font-size:9px;color:#b392ff;border:1px solid rgba(179,146,255,.3);background:rgba(179,146,255,.08);border-radius:4px;padding:1px 5px;margin-left:4px}
+.modal-backdrop{position:fixed;inset:0;z-index:100;background:rgba(3,8,16,.72);backdrop-filter:blur(5px);display:grid;place-items:center;padding:20px}
+.modal-backdrop[hidden]{display:none}
+.modal{width:min(520px,100%);background:linear-gradient(180deg,#15243b,#0e192b);border:1px solid var(--line2);border-radius:16px;padding:18px;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.modal-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.modal-head h3{font-size:16px;margin:0}
+.modal-head button{margin-left:auto;border:0;background:transparent;color:var(--muted);font-size:20px;line-height:1}
+.modal-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.rate-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;margin-top:12px}
+.rate-total{display:flex;align-items:center;justify-content:flex-end;gap:8px;color:var(--muted);font-size:12px}
+.rate-total b{font-size:16px;color:var(--text);font-variant-numeric:tabular-nums}
+.rate-total b.bad{color:var(--warn)}
+.rate-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+.modal-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.modal-actions .btn{flex:1}
+input[type="datetime-local"]{color-scheme:dark}
+@media(max-width:700px){.modal-fields{grid-template-columns:1fr}}
+.note{color:var(--dim);font-size:11px;line-height:1.7;margin:10px 0 0}
+.battle-list{display:grid;gap:7px;max-height:250px;overflow:auto}
+.battle-line{background:rgba(7,12,22,.35);border:1px solid rgba(33,49,75,.65);border-radius:9px;padding:8px 10px;font-size:11px;color:#b7c8e3;word-break:break-all}
+.tool-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:4px}
+.tool-tile{background:rgba(7,12,22,.35);border:1px solid rgba(33,49,75,.75);border-radius:12px;padding:13px}
+.tool-tile h3{font-size:12px;margin:0 0 5px}
+.tool-tile p{color:var(--dim);font-size:11px;margin:0 0 10px;line-height:1.6}
+.toast-wrap{position:fixed;right:22px;bottom:22px;display:flex;flex-direction:column;gap:8px;z-index:99;max-width:360px}
+.toast{
+  background:rgba(16,27,45,.96);border:1px solid var(--line2);color:var(--text);
+  border-radius:11px;padding:10px 13px;font-size:12px;box-shadow:var(--shadow);
+  animation:toast .22s ease;word-break:break-word;
+}
+.toast.ok{border-color:rgba(99,230,190,.5)}
+.toast.err{border-color:rgba(255,123,114,.55);color:#ffd9d6}
+@keyframes toast{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.footer{color:var(--dim);font-size:11px;text-align:center;padding:0 20px 26px}
+@media(max-width:1050px){
+  .layout{grid-template-columns:1fr;padding:14px}
+  .topbar{padding:16px 14px 0}
+  .sidebar{display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,.7fr)}
+  .player-list{max-height:30vh}
+  .grid2{grid-template-columns:1fr}
+}
+@media(max-width:700px){
+  .sidebar{grid-template-columns:1fr}
+  .field-row{grid-template-columns:1fr}
+  .grant-bottom{grid-template-columns:1fr}
+  .tool-grid{grid-template-columns:1fr}
+  .top-status{width:100%;margin-left:0}
+  .brand{min-width:0}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark"><img src="/icon.png?v=3" alt="开放空间"></div>
+    <div>
+      <h1>开放空间 <span>本地服务端</span></h1>
+      <p>房主控制台 · 只在本机 127.0.0.1 开放</p>
+    </div>
+  </div>
+  <div class="top-status">
+    <span class="pill"><i class="dot"></i>网关 <b>127.0.0.1:{{TCP_PORT}}</b></span>
+    <span class="pill"><i class="dot"></i>模式 <b>{{ROLE_LABEL}}</b></span>
+    <span class="pill">构建 <b>{{BUILD}}</b></span>
+    <span class="pill">在线 <b id="onlineCount">0</b></span>
+    <button class="refresh" id="restartClientBtn">重启客户端</button>
+    <button class="refresh danger" id="restartServerBtn">重启服务端</button>
+    <button class="refresh" id="refreshBtn">刷新状态</button>
+  </div>
+</header>
+
+<main class="layout">
+  <aside class="sidebar">
+    <section class="panel">
+      <div class="panel-head"><h2>在线玩家</h2><span class="badge" id="playerCount">0</span></div>
+      <div class="player-list" id="playerList"><div class="empty">还没有人登录进世界</div></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><h2>房间状态</h2><span class="badge">只读</span></div>
+      <div class="server-lines">
+        <div><span>网关</span><b id="srvGw">127.0.0.1:{{TCP_PORT}}</b></div>
+        <div><span>控制面板</span><b>127.0.0.1:{{PANEL_PORT}}</b></div>
+        <div><span>构建</span><b>{{BUILD}}</b></div>
+        <div><span>公网</span><b id="srvPublic">关闭</b></div>
+        <div class="ips-row"><span>本机地址</span><span class="ips" id="srvIps">—</span></div>
+      </div>
+    </section>
+  </aside>
+
+  <div class="content">
+    <div id="auditBanner" class="card" style="display:none;border-color:#8a6d1d;background:rgba(255,193,7,.08)">
+      <div class="card-head">
+        <h2>存档体检提醒</h2>
+        <span class="badge" id="auditCount">0</span>
+      </div>
+      <p class="note" id="auditSummary"></p>
+      <div class="combo-row">
+        <button class="btn small primary" id="auditOpen">查看并处理</button>
+        <button class="btn small" id="auditDismiss">稍后提醒</button>
+      </div>
+    </div>
+    <nav class="tabbar">
+      <button class="tab active" data-tab="give">发放物品</button>
+      <button class="tab" data-tab="gacha">卡池</button>
+      <button class="tab" data-tab="activity">活动 / 小游戏</button>
+      <button class="tab" data-tab="stage">引导 / 解锁</button>
+      <button class="tab" data-tab="tools">工具 / 战斗</button>
+    </nav>
+
+    <section class="tab-page active" id="tab-give">
+      <div class="grid2">
+        <div class="card">
+          <div class="card-head">
+            <h2>给玩家发物品</h2>
+            <span class="target">目标 <b id="targetName">未选择</b></span>
+          </div>
+          <div class="field-row">
+            <label class="field">玩家
+              <select id="grantUid"><option value="">请选择在线玩家</option></select>
+            </label>
+            <label class="field">数量
+              <input id="grantNum" type="number" min="1" value="999999">
+            </label>
+          </div>
+          <div class="amount-row">
+            <button class="chip" data-amount="1">1</button>
+            <button class="chip" data-amount="100">100</button>
+            <button class="chip" data-amount="1000">1,000</button>
+            <button class="chip" data-amount="99999">99,999</button>
+            <button class="chip" data-amount="999999">999,999</button>
+          </div>
+          <div class="search"><input id="itemSearch" placeholder="搜索物品名称或 ID"></div>
+          <div class="item-groups" id="itemGroups"><div class="empty">正在读取物品列表…</div></div>
+          <div class="grant-bottom">
+            <label class="field">当前物品
+              <input id="grantItem" type="number" min="1" value="101">
+            </label>
+            <button class="btn primary" id="grantBtn">发放物品</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h2>玩家资源</h2><span class="badge" id="detailTag">未选择</span></div>
+          <div id="playerDetail"><div class="empty">先在左侧选择一名在线玩家</div></div>
+          <div class="section-label">快捷补给</div>
+          <div class="combo-row">
+            <button class="btn small" data-combo="money">货币 + 抽卡券</button>
+            <button class="btn small" data-combo="exp">经验书</button>
+            <button class="btn small" data-combo="energy">体力 / 活力</button>
+          </div>
+          <p class="note">快捷补给只做加法，不会清空存档；每项会单独写存档并推送客户端。</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="tab-page" id="tab-gacha">
+      <div class="card">
+        <div class="card-head">
+          <h2>卡池</h2>
+          <span class="badge" id="poolCount">—</span>
+        </div>
+        <div class="toolbar">
+          <span class="sub">关服后不再按配置表日期筛池：默认所有池都下发。需要限制某个池时，用该池的「时间」按钮。</span>
+          <button class="btn small" id="toggleOffline" style="margin-left:auto">显示未开放</button>
+        </div>
+        <div class="batchbar">
+          <div class="batch-left">
+            <span>点卡片多选 · 已选 <b id="batchCount">0</b> 个</span>
+            <span class="legend"><i class="on"></i>下发中 <i class="off"></i>未下发（单池时间/强制关闭）</span>
+          </div>
+          <div class="batch-actions">
+            <button class="btn small" id="selectLiveBtn">全选显示</button>
+            <button class="btn small" id="batchOpenBtn">强制开放</button>
+            <button class="btn small" id="batchResetBtn">恢复默认</button>
+            <button class="btn small" id="batchCloseBtn">强制关闭</button>
+            <button class="btn small" id="batchPityBtn">批量保底</button>
+            <button class="btn small" id="batchClearBtn">清空</button>
+          </div>
+        </div>
+        <div class="pool-grid" id="poolGrid"><div class="empty">正在读取卡池…</div></div>
+        <p class="note">默认不再使用 `Gacha.Info` 的活动日期筛选，所有池都会进 1444，适合关服后没有新时间表的情况。<br>单池「时间」是可选的手动限制；「强制关闭」可以排除某个池。改完需要重新登录客户端才会重新拉卡池列表。</p>
+      </div>
+
+      <div class="card" style="margin-top:16px">
+        <div class="card-head"><h2>调整保底</h2><span class="badge">按玩家 / 卡池</span></div>
+        <div class="field-row" style="grid-template-columns:1fr 1fr 130px">
+          <label class="field">玩家
+            <select id="pityUid"><option value="">请选择在线玩家</option></select>
+          </label>
+          <label class="field">卡池
+            <select id="pityPool"><option value="">请选择卡池</option></select>
+          </label>
+          <label class="field">已抽次数
+            <input id="pityValue" type="number" min="0" value="0">
+          </label>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+          <button class="btn primary" id="setPityBtn">保存保底</button>
+          <button class="btn small" data-pity-preset="0">归零</button>
+          <button class="btn small" data-pity-preset="40">40</button>
+          <button class="btn small" data-pity-preset="69">69（差 1 抽）</button>
+        </div>
+        <p class="note">这里改的是该玩家在该池的保底计数；不会直接发角色。抽卡仍在游戏里进行。</p>
+      </div>
+
+      <div class="card" style="margin-top:16px">
+        <div class="card-head"><h2>爆率</h2><span class="badge" id="rateTag">全局默认</span></div>
+        <div class="field-row" style="grid-template-columns:1fr 1fr">
+          <label class="field">作用范围
+            <select id="ratePool"><option value="default">全局默认（所有池）</option></select>
+          </label>
+          <div class="rate-total">四项合计 <b id="rateTotal">100.0%</b><span id="rateWarn"></span></div>
+        </div>
+        <div class="rate-grid">
+          <label class="field">SR 映像 %<input id="rateSrFoot" type="number" min="0" max="100" step="0.1"></label>
+          <label class="field">SSR 映像 %<input id="rateSsrFoot" type="number" min="0" max="100" step="0.1"></label>
+          <label class="field">SR 角色 %<input id="rateSrChar" type="number" min="0" max="100" step="0.1"></label>
+          <label class="field">SSR 角色 %<input id="rateSsrChar" type="number" min="0" max="100" step="0.1"></label>
+          <label class="field">限定占 SSR 角色 %<input id="rateFeatured" type="number" min="0" max="100" step="0.1"></label>
+        </div>
+        <div class="rate-actions">
+          <button class="btn primary" id="rateSave">保存爆率</button>
+          <button class="btn small" id="rateReset">恢复默认</button>
+          <button class="btn small" data-rate-preset="official">官方</button>
+          <button class="btn small" data-rate-preset="high">高爆测试</button>
+          <button class="btn small" data-rate-preset="chars">全角色</button>
+        </div>
+        <p class="note">只影响服务端实际抽取；客户端里的概率说明是本地文本，不会跟着变。<br>四项合计建议 100；单池设置优先于全局。限定占比只对有 UP 角色的池生效。</p>
+      </div>
+    </section>
+
+    <section class="tab-page" id="tab-activity">
+      <div class="card">
+        <div class="card-head">
+          <h2>活动 / 小游戏</h2>
+          <span class="badge" id="activityCount">—</span>
+        </div>
+        <div class="toolbar">
+          <span class="sub">登录后由服务端主动下发活动数据。默认「活动全开」：不按配置表日期筛选，签到 / 七日任务 / 通行证直接给到最后进度。</span>
+          <button class="btn small" id="toggleActivityAll" style="margin-left:auto">读取中…</button>
+          <button class="btn small" id="toggleActivityOffline">显示未开放</button>
+        </div>
+        <div class="batchbar">
+          <div class="batch-left">
+            <span>点卡片多选 · 已选 <b id="activityBatchCount">0</b> 个</span>
+            <span class="legend"><i class="on"></i>下发中 <i class="off"></i>未下发（按日期/强制关闭）</span>
+          </div>
+          <div class="batch-actions">
+            <button class="btn small" id="activitySelectLiveBtn">全选显示</button>
+            <button class="btn small" id="activityBatchOpenBtn">强制开放</button>
+            <button class="btn small" id="activityBatchResetBtn">恢复默认</button>
+            <button class="btn small" id="activityBatchCloseBtn">强制关闭</button>
+            <button class="btn small" id="activityBatchClearBtn">清空</button>
+          </div>
+        </div>
+        <div class="field-row" style="grid-template-columns:1fr 180px 220px auto;margin-top:12px;align-items:end">
+          <label class="field">搜索活动
+            <input id="activitySearch" placeholder="名称 / 活动 ID / 类型">
+          </label>
+          <label class="field">类型
+            <select id="activityType"><option value="">全部类型</option></select>
+          </label>
+          <label class="field">模拟当前时间
+            <input id="activityNow" type="datetime-local" step="1">
+          </label>
+          <div style="display:flex;gap:6px">
+            <button class="btn small" id="activityNowApply">应用</button>
+            <button class="btn small" id="activityNowReset">真实时间</button>
+          </div>
+        </div>
+        <div class="pool-grid" id="activityGrid"><div class="empty">正在读取活动…</div></div>
+        <p class="note">
+          改开关 / 时间后会立即给在线会话重推 1982 和各类型数据通知，不用重登；已经领过的奖励记录在玩家存档里，不会因为重推恢复未领。<br>
+          类型 0=七日任务，1=七日签到，2=活动礼包，3=通行证，4=常规活动，6=转盘，8=邀请；其它类型只有活动图标，没有独立领取协议。<br>
+          「模拟当前时间」只影响活动日期判断（等价环境变量 GS_ACTIVITY_NOW），不影响服务器真实时间。
+        </p>
+      </div>
+    </section>
+
+    <section class="tab-page" id="tab-stage">
+      <div class="card">
+        <div class="card-head"><h2>新手引导</h2><span class="badge">即时生效</span></div>
+        <div class="tool-grid">
+          <div class="tool-tile">
+            <h3>新手图文引导</h3>
+            <p>“点击接受任务 / 领取奖励 / 章节按钮”等一次性浮层。关闭后服务端对 <b>引导图片_*</b> 一律返回“已显示”。</p>
+            <button class="btn small" data-stage-toggle="guide_images" id="tgGuideImages">读取中…</button>
+          </div>
+          <div class="tool-tile">
+            <h3>祈愿树教学</h3>
+            <p>祈愿树 9 页教学。默认静音；开启后下次请求 <b>BlessingTreeTutotal</b> 时放行，客户端记录完成值后不再重复。</p>
+            <button class="btn small" data-stage-toggle="blessing_tree_tutorial" id="tgBlessingTree">读取中…</button>
+          </div>
+          <div class="tool-tile">
+            <h3>新手引导三件套</h3>
+            <p>客户端登录时读取的 <b>BeginnerGuideKey</b>。服务端不再预填；需要重看时在下方选中玩家点“重置三件套”。</p>
+            <button class="btn small" id="resetBeginnerBtn">重置当前玩家</button>
+          </div>
+        </div>
+        <p class="note">旧的 <b>GUIDE_IMAGES_OFF</b> 空文件仍然兼容，存在时优先静音。图文引导默认放行，客户端看完会自己用 SetArchiveInfo 记录，不会每次重复弹。星云树的两个“点击徽章按钮/徽章能力按钮”引导会全屏遮挡且目标不可点，已固定跳过，不受本开关影响。</p>
+      </div>
+
+      <div class="card" style="margin-top:16px">
+        <div class="card-head"><h2>阶段性解锁（登录数据）</h2><span class="badge">重登生效</span></div>
+        <div class="tool-grid">
+          <div class="tool-tile">
+            <h3>新 UID 从教程开始</h3>
+            <p>新建存档默认不预领剧情奖励，也不预解锁探索/手册/时装/世界等级/限定卡池；功能入口、隐藏场景门禁和新手抽卡解锁保留，按正常新手流程走。关闭后新 UID 也套用下面的全开设置。</p>
+            <button class="btn small" data-stage-toggle="fresh_new_players">读取中…</button>
+          </div>
+          <div class="tool-tile">
+            <h3>新 UID 空背包</h3>
+            <p>开启后，新建存档不发放初始货币、消耗品、材料和功能钥匙，只保留初始角色、默认装备和默认外观（否则教程无法正常渲染/战斗）。只影响之后新建的存档；老档不会被清空。</p>
+            <button class="btn small" data-stage-toggle="empty_starter_bag">读取中…</button>
+          </div>
+          <div class="tool-tile">
+            <h3>功能全解锁</h3>
+            <p>1006 的 <b>unlockFunctions</b> 是否下发全部 67 个功能 ID。关闭后只下发存档 <b>unlock_functions</b> 里记录的 ID，多数功能会保持锁定。</p>
+            <button class="btn small" data-stage-toggle="all_functions">读取中…</button>
+          </div>
+          <div class="tool-tile">
+            <h3>场景解锁任务预完成</h3>
+            <p>1006 是否把所有 <b>场景解锁任务</b> 标成 Finish（客户端据此解锁场景）。关闭后需要真实完成对应任务。</p>
+            <button class="btn small" data-stage-toggle="scene_unlock_quests">读取中…</button>
+          </div>
+          <div class="tool-tile">
+            <h3>新手抽卡任务 100013</h3>
+            <p>GlobalConfig.<b>Gacha_QuestUnlock</b> 指定的任务。关闭后 2000 新手池 / 十连入口可能保持锁定，建议保持开启。</p>
+            <button class="btn small" data-stage-toggle="gacha_quest_100013">读取中…</button>
+          </div>
+          <div class="tool-tile">
+            <h3>章节剧情奖励预领</h3>
+            <p>1006 是否把章节 10000 的 9 个剧情奖励标成已领取。注意：只标领奖、不完成对应剧情任务会让 ChapterFinish 为 false，下一章解锁条件不满足；存档体检可以按“坚持开 / 按最早进度对齐”修正。</p>
+            <button class="btn small" data-stage-toggle="chapter_stories">读取中…</button>
+          </div>
+          <div class="tool-tile">
+            <h3>场景区域 / 旗标全解锁</h3>
+            <p>1016 是否下发全部 <b>areas</b> 和 <b>flagIds</b>。关闭后部分场景可能需要先完成解锁任务才能进入。</p>
+            <button class="btn small" data-stage-toggle="all_areas_flags">读取中…</button>
+          </div>
+          <div class="tool-tile">
+            <h3>世界等级全解锁</h3>
+            <p>1524 是否把所有世界等级标成已解锁，并把达成条件进度补到 <b>CountParam</b>。关闭后按真实玩家等级 / 副本通关记录计算，条件未满时客户端不允许解锁。</p>
+            <button class="btn small" data-stage-toggle="world_levels_all">读取中…</button>
+          </div>
+          <div class="tool-tile">
+            <h3>手册全解锁</h3>
+            <p>1861 手册列表是否把所有旗标标成已解锁。关闭后只显示存档里真正解锁过的条目。</p>
+            <button class="btn small" data-stage-toggle="all_manual_flags">读取中…</button>
+          </div>
+          <div class="tool-tile">
+            <h3>时装全解锁</h3>
+            <p>新存档首次读取衣柜时是否拥有全部时装。关闭后从空衣柜开始；已经落盘的全解锁不会回收。</p>
+            <button class="btn small" data-stage-toggle="all_fashions">读取中…</button>
+          </div>
+          <div class="tool-tile">
+            <h3>卡池全开</h3>
+            <p>1443 是否忽略配置表日期、下发所有卡池。关闭后回到按 Gacha.Info 时间筛选；单池强制开关仍然优先。</p>
+            <button class="btn small" data-stage-toggle="gacha_all_pools">读取中…</button>
+          </div>
+          <div class="tool-tile">
+            <h3>活动全开</h3>
+            <p>登录后的 1982 / 活动数据是否忽略 Activity.json 日期、下发全部活动。关闭后按配置时间筛选；单活动强制开关仍然优先。</p>
+            <button class="btn small" data-stage-toggle="all_activities">读取中…</button>
+          </div>
+        </div>
+        <p class="note">这些开关改变 1006 / 1016 / 1443 / 1524 / 1861 的下发内容；除「新 UID 从教程开始 / 空背包」外，切换后需要在游戏里重新登录（或面板重启服务端）才生效。已有存档不会回收已解锁内容，只影响后续构造；两个“新 UID”开关只影响之后新建的存档。</p>
+      </div>
+
+      <div class="card" style="margin-top:16px">
+        <div class="card-head"><h2>主城节日主题</h2><span class="badge" id="themeTravelTag">未选择</span></div>
+        <p class="note" style="margin-top:0">客户端的“现在”来自登录时服务端下发的 <b>PlayerLoginRsp.server_time_ms</b>，之后由心跳校准；本项只偏移选中账号下一次登录时下发的时间，让它落入某个 <b>SceneTheme</b> 时间窗口，从而加载对应的主城节日舞台。服务器真实时间和其他账号不受影响。</p>
+        <div class="section-label">当前状态</div>
+        <div class="player-chips" id="themeTravelStatus"><span class="mini">先在左侧选择一名在线玩家</span></div>
+        <div class="section-label">选择节日窗口</div>
+        <div class="combo-row">
+          <select id="themePreset" style="flex:1;min-width:300px">
+            <option value="">选择节日窗口…</option>
+          </select>
+          <button class="btn small primary" id="themeApplyBtn">应用</button>
+          <button class="btn small" id="themeResetBtn">恢复真实时间</button>
+        </div>
+        <p class="note"><b>风险：</b>客户端的“现在”只有这一条来源，所以它的所有日期判断会一起偏移（每日重置、活动倒计时、签到、卡池时间等），不只是主城舞台；服务端活动/每日逻辑仍按真实时间，可能出现客户端与服务端日期不一致。默认关闭，看完建议立刻“恢复真实时间”。<b>应用或恢复后必须完全退出游戏客户端再启动</b>，只退回标题界面重新登录可能沿用进程内旧偏移；如果恢复后时间反而跳到另一边，完全重启客户端就会回到真实时间。</p>
+      </div>
+
+      <div class="card" style="margin-top:16px">
+        <div class="card-head"><h2>当前玩家引导存档</h2><span class="badge" id="guidePlayerTag">未选择</span></div>
+        <div class="section-label">状态</div>
+        <div class="player-chips" id="guideStatus"><span class="mini">先在左侧选择一名在线玩家</span></div>
+        <div class="section-label">重置 / 恢复</div>
+        <div class="combo-row">
+          <button class="btn small" id="guideResetImages">重置图文引导</button>
+          <button class="btn small" id="guideResetBeginner">重置三件套</button>
+          <button class="btn small" id="guideResetBlessing">恢复祈愿树教学</button>
+          <button class="btn small" id="guideResetTutorials">清空客户端教程记录</button>
+          <button class="btn small danger" id="guideResetAll">全部重置</button>
+        </div>
+        <p class="note">只影响当前选中的在线玩家，立即写盘。重置后重新登录或重新触发对应界面时生效；不会动背包、角色和任务进度。</p>
+      </div>
+    </section>
+
+    <section class="tab-page" id="tab-tools">
+      <div class="card">
+        <div class="card-head"><h2>存档与诊断</h2><span class="badge">谨慎操作</span></div>
+        <div class="tool-grid">
+          <div class="tool-tile">
+            <h3>保存所有存档</h3>
+            <p>把当前在线玩家的内存状态立即写盘。</p>
+            <button class="btn small" id="saveBtn">保存</button>
+          </div>
+          <div class="tool-tile">
+            <h3>重置当前玩家</h3>
+            <p>把选中玩家恢复默认初始存档；不可撤销。</p>
+            <button class="btn small danger" id="resetBtn">重置存档</button>
+          </div>
+          <div class="tool-tile">
+            <h3>全量日志</h3>
+            <p>打开后服务端记录每条 RX 帧，排障用，会增加日志量。</p>
+            <button class="btn small" id="traceBtn">开启追踪</button>
+          </div>
+        </div>
+        <div class="section-label">最近战斗结算（伤害判定）</div>
+        <div class="battle-list" id="battleList"><div class="empty">暂无战斗记录</div></div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<div class="modal-backdrop" id="auditModal" hidden>
+  <div class="modal" style="max-width:820px">
+    <div class="modal-head"><h3>存档体检</h3><button id="auditClose" title="关闭">×</button></div>
+    <p class="note">检查的是“服务端本次登录会下发的数据 + 存档”合并后的结果。发现问题不会自动改档；选一个方向后立即写盘，游戏需重新登录生效。</p>
+    <div id="auditBody"><div class="empty">正在读取…</div></div>
+    <div class="modal-actions">
+      <button class="btn small" id="auditRefresh">重新检查</button>
+      <button class="btn" id="auditClose2">关闭</button>
+    </div>
+  </div>
+</div>
+<div class="modal-backdrop" id="timeModal" hidden>
+  <div class="modal">
+    <div class="modal-head"><h3 id="timeTitle">调整卡池时间</h3><button id="timeClose" title="关闭">×</button></div>
+    <p class="sub" id="timeSub"></p>
+    <div class="modal-fields">
+      <label class="field">开始时间
+        <input id="timeStart" type="datetime-local" step="1">
+      </label>
+      <label class="field">结束时间
+        <input id="timeEnd" type="datetime-local" step="1">
+      </label>
+    </div>
+    <p class="note">留空表示这一侧不限制；开始/结束都留空 = 长期开放。<br>点「恢复默认」会清空自定义时间：卡池回到默认全下发，活动回到按配置日期 / 活动全开判断。</p>
+    <div class="modal-actions">
+      <button class="btn primary" id="timeSave">保存时间</button>
+      <button class="btn" id="timeReset">恢复默认</button>
+      <button class="btn" id="timeCancel">取消</button>
+    </div>
+  </div>
+</div>
+<div class="toast-wrap" id="toasts"></div>
+<div class="footer">开放空间本地服 · 控制面板有 GM 权限，不要把 127.0.0.1:{{PANEL_PORT}} 暴露到局域网或公网</div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const $$ = (s) => Array.from(document.querySelectorAll(s));
+const state = {
+  status: null, meta: null, gacha: null, stage: null, activity: null, audit: null,
+  themes: null,
+  uid: sessionStorage.getItem('of_panel_uid') || '',
+  item: 101, tab: 'give', searching: '',
+  showAllPools: false, selectedPools: new Set(), timeGid: 0,
+  activityType: '', activitySearch: '', showAllActivities: true,
+  selectedActivities: new Set(), timeKind: '', timeAid: 0,
+};
+
+function esc(v){
+  return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function num(v){ return Number(v || 0).toLocaleString('zh-CN'); }
+function short(v){
+  const n = Number(v || 0);
+  if (n >= 100000000) return (n / 100000000).toFixed(1) + '亿';
+  if (n >= 10000) return (n / 10000).toFixed(1) + '万';
+  return num(n);
+}
+function sceneLabel(id){ return Number(id) === 9999 ? '主城 9999' : ('场景 ' + esc(id)); }
+function toast(msg, kind){
+  const el = document.createElement('div');
+  el.className = 'toast ' + (kind || 'ok');
+  el.textContent = msg;
+  $('#toasts').appendChild(el);
+  setTimeout(() => { el.style.opacity = '0'; el.style.transform = 'translateY(5px)'; }, 3200);
+  setTimeout(() => el.remove(), 3600);
+}
+async function api(path, options){
+  const r = await fetch(path, Object.assign({cache:'no-store'}, options || {}));
+  let data = {};
+  try { data = await r.json(); } catch (e) {}
+  if (!r.ok) throw new Error(data.error || data.message || ('HTTP ' + r.status));
+  return data;
+}
+function currentSession(){
+  return (state.status && state.status.sessions || []).find(x => x.uid === state.uid) || null;
+}
+function setTab(tab){
+  state.tab = tab;
+  $$('.tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  $$('.tab-page').forEach(p => p.classList.toggle('active', p.id === 'tab-' + tab));
+}
+
+async function refreshStatus(){
+  try {
+    const r = await api('/api/status');
+    state.status = r;
+    const sessions = r.sessions || [];
+    if (!sessions.some(x => x.uid === state.uid)) {
+      state.uid = sessions.length ? sessions[0].uid : '';
+    }
+    if (state.uid) sessionStorage.setItem('of_panel_uid', state.uid);
+    $('#onlineCount').textContent = sessions.length;
+    $('#playerCount').textContent = sessions.length;
+    const srv = r.server || {};
+    $('#srvGw').textContent = srv.tcp_host + ':' + srv.tcp;
+    $('#srvPublic').textContent = r.public ? ('开启 · 白名单 ' + (r.allowed_ips || 0)) : '关闭';
+    $('#srvIps').textContent = (srv.local_ips || []).join('  ·  ') || '—';
+    const traceOn = !!(state.status && state.status.trace);
+    const tb = $('#traceBtn');
+    if (tb) tb.textContent = traceOn ? '关闭追踪' : '开启追踪';
+    renderPlayers(sessions);
+    renderDetail();
+    renderGuide();
+    renderThemeTravel();
+    fillPlayerSelects(sessions);
+    fillPityPools();
+  } catch (e) { toast('读取状态失败：' + e.message, 'err'); }
+}
+
+function renderPlayers(sessions){
+  const box = $('#playerList');
+  if (!sessions.length) {
+    box.innerHTML = '<div class="empty">还没有人登录进世界<br><span style="font-size:11px">启动游戏并进入主城后会自动出现</span></div>';
+    return;
+  }
+  box.innerHTML = sessions.map(s => {
+    const c = s.currency || {};
+    const charCount = Object.keys(s.chars || {}).length;
+    const name = s.name || '未命名';
+    return '<button class="player ' + (s.uid === state.uid ? 'sel' : '') + '" data-uid="' + esc(s.uid) + '">' +
+      '<div class="avatar">' + esc(name.slice(0,1)) + '</div>' +
+      '<div class="player-main">' +
+        '<div class="player-name">' + esc(name) + '<span>#' + esc(s.uid) + '</span></div>' +
+        '<div class="player-meta">Lv.' + esc(s.level) + ' · ' + sceneLabel(s.scene) + ' / ' + esc(s.channel) + ' · 队友 ' + esc(s.peers || 0) + '</div>' +
+        '<div class="player-chips">' +
+          '<span class="mini">金 ' + short(c['101']) + '</span>' +
+          '<span class="mini">星 ' + short(c['102']) + '</span>' +
+          '<span class="mini">券 ' + short(c['104']) + '</span>' +
+          '<span class="mini">角色 ' + charCount + '</span>' +
+        '</div>' +
+      '</div><i class="online ' + (s.logged_in ? '' : 'off') + '"></i></button>';
+  }).join('');
+  $$('.player').forEach(el => el.onclick = () => {
+    state.uid = el.dataset.uid;
+    sessionStorage.setItem('of_panel_uid', state.uid);
+    renderPlayers(sessions);
+    renderDetail();
+    renderGuide();
+    renderThemeTravel();
+    fillPlayerSelects(sessions);
+    fillPityPools();
+  });
+}
+
+function renderDetail(){
+  const s = currentSession();
+  $('#targetName').textContent = s ? ((s.name || '未命名') + ' #' + s.uid) : '未选择';
+  $('#detailTag').textContent = s ? ('Lv.' + s.level) : '未选择';
+  if (!s) {
+    $('#playerDetail').innerHTML = '<div class="empty">先在左侧选择一名在线玩家</div>';
+    return;
+  }
+  const c = s.currency || {};
+  const chars = s.chars || {};
+  const charNames = Object.entries(chars).slice(0, 6).map(([id, lv]) => {
+    const nm = (state.meta && state.meta.chars && state.meta.chars[id]) || ('角色 ' + id);
+    return '<span class="mini">' + esc(nm) + ' Lv.' + esc(lv) + '</span>';
+  }).join('');
+  $('#playerDetail').innerHTML =
+    '<div class="detail-name">' + esc(s.name || '未命名') + '</div>' +
+    '<div class="detail-meta">UID ' + esc(s.uid) + ' · player_id ' + esc(s.player_id) + '<br>' +
+      sceneLabel(s.scene) + ' / 频道 ' + esc(s.channel) + ' · 同场景队友 ' + esc(s.peers || 0) + '</div>' +
+    '<div class="stat-grid">' +
+      '<div class="stat"><span>金币</span><b>' + num(c['101']) + '</b></div>' +
+      '<div class="stat"><span>星石</span><b>' + num(c['102']) + '</b></div>' +
+      '<div class="stat"><span>水晶</span><b>' + num(c['103']) + '</b></div>' +
+      '<div class="stat"><span>招募券</span><b>' + num(c['104']) + '</b></div>' +
+    '</div>' +
+    '<div class="section-label">角色 ' + Object.keys(chars).length + '</div>' +
+    '<div class="player-chips">' + (charNames || '<span class="mini">无角色数据</span>') + '</div>';
+}
+
+const STAGE_LABELS = {
+  fresh_new_players: '新 UID 从教程开始',
+  empty_starter_bag: '新 UID 空背包',
+  guide_images: '新手图文引导',
+  blessing_tree_tutorial: '祈愿树教学',
+  all_functions: '功能全解锁',
+  scene_unlock_quests: '场景解锁任务预完成',
+  gacha_quest_100013: '新手抽卡任务 100013',
+  chapter_stories: '章节剧情奖励预领',
+  all_areas_flags: '场景区域 / 旗标全解锁',
+  world_levels_all: '世界等级全解锁',
+  all_manual_flags: '手册全解锁',
+  all_fashions: '时装全解锁',
+  gacha_all_pools: '卡池全开',
+  all_activities: '活动全开',
+};
+const GUIDE_ACTION_LABELS = {
+  reset_images: '图文引导',
+  reset_beginner: '新手引导三件套',
+  reset_blessing: '祈愿树教学',
+  reset_tutorials: '客户端教程记录',
+  reset_all: '全部引导记录',
+};
+function stageEnabled(key){ return !!(state.stage && state.stage[key]); }
+function renderStage(){
+  $$('[data-stage-toggle]').forEach(b => {
+    const key = b.dataset.stageToggle;
+    const on = stageEnabled(key);
+    b.textContent = on ? '已开启 · 点击关闭' : '已关闭 · 点击开启';
+    b.classList.toggle('primary', on);
+  });
+  renderGuide();
+}
+async function loadStage(){
+  try {
+    const r = await api('/api/stage');
+    state.stage = r.stage || {};
+    renderStage();
+  } catch (e) { toast('读取解锁设置失败：' + e.message, 'err'); }
+}
+async function toggleStage(key){
+  const next = !stageEnabled(key);
+  try {
+    const r = await api('/api/stage?' + encodeURIComponent(key) + '=' + (next ? '1' : '0'), {method:'POST'});
+    state.stage = r.stage || state.stage;
+    renderStage();
+    const label = STAGE_LABELS[key] || key;
+    const createOnly = ['fresh_new_players', 'empty_starter_bag'].includes(key);
+    const instant = ['guide_images', 'blessing_tree_tutorial', 'gacha_all_pools', 'world_levels_all', 'all_activities'].includes(key);
+    if (key === 'all_activities') await loadActivity();
+    let effect = instant ? '；已即时生效' : '；需重新登录生效';
+    if (createOnly) effect = '；只影响之后新建的存档';
+    toast(label + (next ? ' 已开启' : ' 已关闭') + effect, 'ok');
+  } catch (e) { toast('保存解锁设置失败：' + e.message, 'err'); }
+}
+async function loadAudit(force){
+  try {
+    const r = await api('/api/audit' + (force ? '?refresh=1' : ''));
+    state.audit = r;
+    renderAuditBanner();
+    if (!$('#auditModal').hidden) renderAuditModal();
+  } catch (e) { /* 体检失败不阻塞面板 */ }
+}
+function renderAuditBanner(){
+  const players = (state.audit && state.audit.players) || {};
+  const total = Number((state.audit && state.audit.total) || 0);
+  const n = Object.keys(players).length;
+  const banner = $('#auditBanner');
+  if (!banner) return;
+  banner.style.display = total ? '' : 'none';
+  if (total) {
+    $('#auditCount').textContent = total;
+    $('#auditSummary').textContent =
+      '发现 ' + n + ' 个玩家、' + total + ' 条进度冲突。常见的是“剧情已领奖但对应任务未完成”，' +
+      '这会让客户端显示进度很高、下一章却锁着。点“查看并处理”选择修复方向。';
+  }
+}
+function renderAuditModal(){
+  const body = $('#auditBody');
+  const players = (state.audit && state.audit.players) || {};
+  const uids = Object.keys(players);
+  if (!uids.length) {
+    body.innerHTML = '<div class="empty">没有发现进度冲突。</div>';
+    return;
+  }
+  body.innerHTML = uids.map(uid => {
+    const p = players[uid] || {};
+    const issues = p.issues || [];
+    const rows = issues.map(it => {
+      const extra = (it.stories && it.stories.length)
+        ? '<div class="note">涉及故事：' + it.stories.map(esc).join(', ') +
+          (it.quests && it.quests.length ? '；任务：' + it.quests.map(esc).join(', ') : '') + '</div>'
+        : '';
+      return '<div style="border-left:3px solid #b8860b;padding:6px 0 6px 10px;margin:8px 0">' +
+        '<b>' + esc(it.title || it.code || '冲突') + '</b>' +
+        '<div class="note">' + esc(it.detail || '') + '</div>' + extra + '</div>';
+    }).join('');
+    return '<div class="card" style="margin-bottom:12px">' +
+      '<div class="card-head"><h2>' + esc(p.name || uid) +
+        ' <span style="font-size:12px;color:#9aa">#' + esc(uid) + '</span></h2>' +
+        '<span class="badge">' + issues.length + '</span></div>' +
+      rows +
+      '<div class="combo-row">' +
+        '<button class="btn small primary" data-audit-uid="' + esc(uid) +
+          '" data-audit-mode="force_open">坚持开（补齐前置）</button>' +
+        '<button class="btn small" data-audit-uid="' + esc(uid) +
+          '" data-audit-mode="align_earliest">按最早进度对齐（回退超前标记）</button>' +
+      '</div>' +
+      '<p class="note">「坚持开」保留当前领奖进度，把第一章全部剧情任务和条件补成 Finish，' +
+      '并给尚未真正领过的故事补发一次奖励；「按最早进度对齐」以最早的真实任务进度为准，' +
+      '回退超前的领奖标记，不伪造任务。两者都立即写盘，游戏需重新登录。</p>' +
+    '</div>';
+  }).join('');
+  $$('[data-audit-mode]').forEach(b => b.onclick = () => repairAudit(b.dataset.auditUid, b.dataset.auditMode));
+}
+async function repairAudit(uid, mode){
+  const label = mode === 'force_open' ? '坚持开（补齐前置）' : '按最早进度对齐（回退超前标记）';
+  if (!confirm('对玩家 #' + uid + ' 执行「' + label + '」？会立即写盘，游戏需重新登录生效。')) return;
+  try {
+    await api('/api/audit/repair?uid=' + encodeURIComponent(uid) + '&mode=' + encodeURIComponent(mode), {method:'POST'});
+    toast('已处理 #' + uid + '：' + label, 'ok');
+    await loadAudit(true);
+    await refreshStatus();
+  } catch (e) { toast('处理失败：' + e.message, 'err'); }
+}
+function renderGuide(){
+  const tag = $('#guidePlayerTag');
+  const box = $('#guideStatus');
+  if (!tag || !box) return;
+  const s = currentSession();
+  tag.textContent = s ? ((s.name || '未命名') + ' #' + s.uid) : '未选择';
+  if (!s || !s.guide) {
+    box.innerHTML = '<span class="mini">先在左侧选择一名在线玩家</span>';
+    return;
+  }
+  const g = s.guide;
+  const blessing = stageEnabled('blessing_tree_tutorial') ? '全局放行' : '全局静音';
+  box.innerHTML =
+    '<span class="mini">图文引导记录 <b>' + num(g.images || 0) + '</b> 项</span>' +
+    '<span class="mini">BeginnerGuideKey <b>' + (g.beginner_key ? esc(g.beginner_key) : '空') + '</b></span>' +
+    '<span class="mini">祈愿树 <b>' + blessing + '</b>' + (g.blessing_tree ? (' · 存档 ' + esc(g.blessing_tree)) : '') + '</span>' +
+    '<span class="mini">客户端教程 <b>' + num(g.tutorials || 0) + '</b> 项</span>';
+}
+async function guideAction(action){
+  if (!state.uid) { toast('先选择一名在线玩家', 'err'); return; }
+  if (action === 'reset_all' && !confirm('确认重置玩家 #' + state.uid + ' 的全部引导记录？不会动背包/角色/任务。')) return;
+  try {
+    const r = await api('/api/guide?uid=' + encodeURIComponent(state.uid) + '&action=' + encodeURIComponent(action), {method:'POST'});
+    await refreshStatus();
+    toast('已重置：' + (GUIDE_ACTION_LABELS[action] || action), 'ok');
+  } catch (e) { toast('重置引导失败：' + e.message, 'err'); }
+}
+
+async function loadThemes(){
+  try {
+    const r = await api('/api/themes');
+    state.themes = r.presets || [];
+  } catch (e) {
+    state.themes = [];
+    toast('读取节日主题列表失败：' + e.message, 'err');
+  }
+  const sel = $('#themePreset');
+  if (!sel) return;
+  const groups = {};
+  (state.themes || []).forEach(t => (groups[t.group] = groups[t.group] || []).push(t));
+  let html = '<option value="">选择节日窗口…</option>';
+  Object.keys(groups).forEach(g => {
+    html += '<optgroup label="' + esc(g) + '">';
+    groups[g].forEach(t => {
+      const text = t.opening.slice(0, 16) + ' ～ ' + t.closing.slice(5, 16) +
+                   (t.variant ? ' · ' + t.variant : '');
+      const label = t.group + ' ' + t.opening.slice(0, 10) + (t.variant ? ' ' + t.variant : '');
+      html += '<option value="' + t.target_ms + '" data-label="' + esc(label) +
+              '" data-theme-id="' + t.id + '">' + esc(text) + '</option>';
+    });
+    html += '</optgroup>';
+  });
+  sel.innerHTML = html;
+}
+
+function renderThemeTravel(){
+  const tag = $('#themeTravelTag'), box = $('#themeTravelStatus');
+  if (!tag || !box) return;
+  const s = currentSession();
+  tag.textContent = s ? ('#' + s.uid) : '未选择';
+  if (!s) { box.innerHTML = '<span class="mini">先在左侧选择一名在线玩家</span>'; return; }
+  const t = s.theme_travel;
+  if (!t || !t.active) {
+    box.innerHTML = '<span class="mini">当前：<b>真实时间</b>（未启用时间旅行）</span>';
+    return;
+  }
+  const vnow = new Date(t.virtual_now_ms).toLocaleString('zh-CN', {hour12:false, timeZone:'Asia/Shanghai'});
+  const days = (t.offset_ms / 86400000).toFixed(1);
+  const sign = t.offset_ms > 0 ? '+' : '';
+  box.innerHTML = '<span class="mini">主题：<b>' + esc(t.label || '自定义') + '</b></span>' +
+    '<span class="mini">客户端时间 <b>' + esc(vnow) + '</b></span>' +
+    '<span class="mini">偏移 ' + esc(sign + days) + ' 天</span>';
+}
+
+async function applyThemeTravel(clear){
+  if (!state.uid) { toast('先选择一名在线玩家', 'err'); return; }
+  let q = 'uid=' + encodeURIComponent(state.uid);
+  if (clear) {
+    q += '&clear=1';
+  } else {
+    const sel = $('#themePreset');
+    if (!sel.value) { toast('先选择一个节日窗口', 'err'); return; }
+    const opt = sel.options[sel.selectedIndex];
+    if (!confirm('把玩家 #' + state.uid + ' 的客户端时间整体换到「' + opt.textContent + '」？\n\n' +
+                 '这会让客户端的所有日期判断一起偏移（每日重置、活动倒计时等），服务端仍按真实时间。\n' +
+                 '应用后必须完全退出游戏客户端再启动才生效（只退回标题重登可能不刷新）。')) return;
+    q += '&at_ms=' + encodeURIComponent(sel.value) +
+         '&label=' + encodeURIComponent(opt.dataset.label || opt.textContent) +
+         '&theme_id=' + encodeURIComponent(opt.dataset.themeId || '0');
+  }
+  try {
+    await api('/api/theme?' + q, {method:'POST'});
+    toast(clear ? '已恢复真实时间；完全重启客户端后生效' : '已应用节日主题；完全重启客户端后生效', 'ok');
+    await refreshStatus();
+  } catch (e) { toast('设置失败：' + e.message, 'err'); }
+}
+
+function fillPlayerSelects(sessions){
+  const opts = '<option value="">请选择在线玩家</option>' + sessions.map(s =>
+    '<option value="' + esc(s.uid) + '">' + esc(s.name || '未命名') + ' #' + esc(s.uid) + '</option>').join('');
+  ['#grantUid', '#pityUid'].forEach(sel => {
+    const el = $(sel); if (!el) return;
+    const old = el.value;
+    el.innerHTML = opts;
+    el.value = state.uid || old || '';
+    el.onchange = () => { state.uid = el.value; sessionStorage.setItem('of_panel_uid', state.uid); renderPlayers(sessions || []); renderDetail(); renderGuide(); renderThemeTravel(); fillPlayerSelects(sessions || []); fillPityPools(); };
+  });
+}
+
+function groupItems(items){
+  const order = ['货币','抽卡','养成','恢复','功能'];
+  const out = {};
+  order.forEach(g => out[g] = []);
+  items.forEach(it => { (out[it.group] = out[it.group] || []).push(it); });
+  return out;
+}
+function renderItemGroups(){
+  if (!state.meta) {
+    $('#itemGroups').innerHTML = '<div class="empty">物品列表读取失败，可直接在下方填 ID</div>';
+    return;
+  }
+  const q = state.searching.trim().toLowerCase();
+  const groups = groupItems(state.meta.items || []);
+  let html = '';
+  Object.entries(groups).forEach(([g, items]) => {
+    const filtered = items.filter(it => !q || String(it.id).includes(q) || (it.name || '').toLowerCase().includes(q));
+    if (!filtered.length) return;
+    html += '<div class="item-group-title">' + esc(g) + '</div><div class="item-grid">';
+    html += filtered.map(it =>
+      '<button class="item ' + (Number(state.item) === Number(it.id) ? 'sel' : '') + '" data-item="' + it.id + '">' +
+        '<span class="item-icon">' + (it.icon || '📦') + '</span>' +
+        '<span class="item-text"><b>' + esc(it.name || ('物品 ' + it.id)) + '</b><small>ID ' + it.id + '</small></span>' +
+      '</button>').join('');
+    html += '</div>';
+  });
+  $('#itemGroups').innerHTML = html || '<div class="empty">没有匹配的物品</div>';
+  $$('#itemGroups .item').forEach(el => el.onclick = () => {
+    state.item = Number(el.dataset.item);
+    $('#grantItem').value = state.item;
+    renderItemGroups();
+  });
+}
+
+async function loadMeta(){
+  try {
+    state.meta = await api('/api/meta');
+    renderItemGroups();
+  } catch (e) {
+    $('#itemGroups').innerHTML = '<div class="empty">物品列表读取失败，可直接在下方填 ID</div>';
+  }
+}
+
+async function grant(item, amount, quiet){
+  const uid = state.uid || ($('#grantUid') && $('#grantUid').value);
+  if (!uid) { toast('先选择一名在线玩家', 'err'); return false; }
+  const n = Math.max(1, parseInt(amount, 10) || 1);
+  const iid = Math.max(1, parseInt(item, 10) || 0);
+  if (!iid) { toast('请选择物品', 'err'); return false; }
+  try {
+    const r = await api('/api/grant?uid=' + encodeURIComponent(uid) + '&item=' + iid + '&num=' + n, {method:'POST'});
+    if (!quiet) toast('已发放：' + iid + ' × ' + num(n), 'ok');
+    await refreshStatus();
+    return true;
+  } catch (e) { toast('发放失败：' + e.message, 'err'); return false; }
+}
+
+async function combo(kind){
+  if (!state.uid) { toast('先选择一名在线玩家', 'err'); return; }
+  const sets = {
+    money: [[101,999999],[102,999999],[103,999999],[104,999],[110,999],[107,9999]],
+    exp: [[190,999],[191,999],[192,999]],
+    energy: [[170,999],[171,999],[172,999],[180,999],[181,999],[182,999]],
+  }[kind] || [];
+  for (const [iid, n] of sets) {
+    const ok = await grant(iid, n, true);
+    if (!ok) break;
+  }
+  toast('快捷补给完成', 'ok');
+}
+
+async function loadGacha(){
+  try {
+    state.gacha = await api('/api/gacha');
+    renderGacha();
+    fillPityPools();
+    fillRatePools(true);
+  } catch (e) { toast('读取卡池失败：' + e.message, 'err'); }
+}
+function renderGacha(){
+  const g = state.gacha; if (!g) return;
+  const pools = g.pools || [];
+  const ids = new Set(pools.map(p => String(p.id)));
+  Array.from(state.selectedPools).forEach(id => { if (!ids.has(String(id))) state.selectedPools.delete(id); });
+  const live = pools.filter(p => p.live);
+  $('#poolCount').textContent = live.length + ' 个开放 / ' + pools.length + ' 个配置';
+  const ordered = pools.slice().sort((a,b) => (b.live - a.live) || (a.id - b.id));
+  const visible = state.showAllPools ? ordered : ordered.filter(p => p.live);
+  const toggle = $('#toggleOffline');
+  if (toggle) toggle.textContent = state.showAllPools ? '只看开放' : ('显示未开放 (' + (pools.length - live.length) + ')');
+  $('#batchCount').textContent = state.selectedPools.size;
+  if (!visible.length) {
+    $('#poolGrid').innerHTML = '<div class="empty" style="grid-column:1/-1">当前没有开放的卡池<br><span style="font-size:11px">点上方「显示未开放」或选中后强制开放</span></div>';
+    return;
+  }
+  $('#poolGrid').innerHTML = visible.map(p => {
+    const picked = state.selectedPools.has(String(p.id));
+    const forced = p.forced === 'open' ? '<span class="force-badge open">强制开放</span>'
+      : p.forced === 'close' ? '<span class="force-badge close">强制关闭</span>' : '';
+    const status = p.forced === 'open' ? '强制开放' : p.forced === 'close' ? '强制关闭'
+      : p.live ? (p.native_live ? '开放中' : '全部下发') : '未开放';
+    return '<div class="pool ' + (p.live ? 'live' : 'off') + (picked ? ' picked' : '') + '" data-pool="' + p.id + '" title="点击选择；灰色=不在活动时间">' +
+      '<div class="pool-top"><span class="pick">' + (picked ? '✓' : '') + '</span><span class="kind">' + esc(p.kind || '卡池') + '</span>' + forced +
+        '<span class="live-badge ' + (p.live ? '' : 'off') + '">' + status + '</span></div>' +
+      '<h3>' + esc(p.name || ('卡池 ' + p.id)) + '</h3>' +
+      '<div class="pool-id">#' + p.id + (p.custom_time ? '<span class="custom-tag">自定义时间</span>' : '') + '</div>' +
+      '<div class="pool-up">' + (p.featured ? ('UP · ' + esc(p.featured_name || p.featured)) : '无 UP 角色') + '</div>' +
+      '<p class="pool-dates">' + (
+        p.custom_time
+          ? (esc(p.opening || '长期开放') + (p.closing ? (' → ' + esc(p.closing)) : ''))
+          : (state.gacha.all
+              ? '默认全下发（不看配置日期）'
+              : (esc(p.opening || '长期开放') + (p.closing ? (' → ' + esc(p.closing)) : '')))
+      ) + '</p>' +
+      '<div class="pool-actions">' +
+        '<button class="btn small" data-time="' + p.id + '">时间</button>' +
+        '<button class="btn small" data-rate="' + p.id + '">爆率</button>' +
+        '<button class="btn small" data-pity="' + p.id + '">保底</button>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+  $$('#poolGrid .pool').forEach(el => el.onclick = () => {
+    const id = String(el.dataset.pool);
+    if (state.selectedPools.has(id)) state.selectedPools.delete(id); else state.selectedPools.add(id);
+    renderGacha();
+  });
+  $$('#poolGrid [data-time]').forEach(el => el.onclick = (ev) => {
+    ev.stopPropagation();
+    openTimeEditor(el.dataset.time);
+  });
+  $$('#poolGrid [data-rate]').forEach(el => el.onclick = (ev) => {
+    ev.stopPropagation();
+    const sel = $('#ratePool');
+    if (sel) { sel.value = el.dataset.rate; renderRates(); }
+    const card = $('#rateTag') ? $('#rateTag').closest('.card') : null;
+    if (card) card.scrollIntoView({behavior:'smooth', block:'center'});
+  });
+  $$('#poolGrid [data-pity]').forEach(el => el.onclick = (ev) => {
+    ev.stopPropagation();
+    const sel = $('#pityPool'); if (sel) sel.value = el.dataset.pity;
+    $('#pityValue').focus();
+    window.scrollTo({top: document.body.scrollHeight, behavior:'smooth'});
+  });
+}
+function selectedPoolIds(){ return Array.from(state.selectedPools); }
+async function batchOpen(){
+  const ids = selectedPoolIds();
+  if (!ids.length) { toast('先点选几个卡池', 'err'); return; }
+  await gachaSet('open=' + encodeURIComponent(ids.join(',')));
+  toast('已强制开放 ' + ids.length + ' 个卡池', 'ok');
+}
+async function batchReset(){
+  const ids = selectedPoolIds();
+  if (!ids.length) { toast('先点选几个卡池', 'err'); return; }
+  await gachaSet('reset=' + encodeURIComponent(ids.join(',')));
+  toast('已恢复默认（清空单池时间和强制状态）' + ids.length + ' 个卡池', 'ok');
+}
+async function batchClose(){
+  const ids = selectedPoolIds();
+  if (!ids.length) { toast('先点选几个卡池', 'err'); return; }
+  await gachaSet('close=' + encodeURIComponent(ids.join(',')));
+  toast('已强制关闭 ' + ids.length + ' 个卡池', 'ok');
+}
+async function batchPity(){
+  const ids = selectedPoolIds();
+  if (!ids.length) { toast('先点选几个卡池', 'err'); return; }
+  const uid = $('#pityUid').value || state.uid;
+  if (!uid) { toast('先在下方选择玩家', 'err'); return; }
+  const val = Math.max(0, parseInt($('#pityValue').value, 10) || 0);
+  for (const gid of ids) {
+    await api('/api/gacha?pity=1&uid=' + encodeURIComponent(uid) + '&gid=' + encodeURIComponent(gid) + '&value=' + val, {method:'POST'});
+  }
+  toast('已给 ' + ids.length + ' 个卡池设置保底 ' + val, 'ok');
+  await loadGacha();
+}
+function toTimeInput(v){
+  return v ? String(v).replace(' ', 'T') : '';
+}
+function findPool(gid){
+  return (state.gacha && state.gacha.pools || []).find(p => String(p.id) === String(gid)) || null;
+}
+function openTimeEditor(gid){
+  const p = findPool(gid);
+  if (!p) return;
+  state.timeKind = 'gacha'; state.timeAid = 0; state.timeGid = Number(gid);
+  $('#timeTitle').textContent = '调整 #' + gid + ' 的时间';
+  $('#timeSub').textContent = (p.name || '卡池') + ' · ' +
+    (p.custom_time ? '当前为自定义时间' : '当前为配置表时间');
+  $('#timeStart').value = p.custom_time ? toTimeInput(p.opening || '') : '';
+  $('#timeEnd').value = p.custom_time ? toTimeInput(p.closing || '') : '';
+  $('#timeModal').hidden = false;
+  setTimeout(() => $('#timeStart').focus(), 30);
+}
+function closeTimeEditor(){
+  $('#timeModal').hidden = true;
+  state.timeGid = 0; state.timeKind = ''; state.timeAid = 0;
+}
+async function saveTimeEditor(reset){
+  const opening = reset ? '' : $('#timeStart').value.replace('T', ' ');
+  const closing = reset ? '' : $('#timeEnd').value.replace('T', ' ');
+  if (opening && closing && opening >= closing) {
+    toast('结束时间必须晚于开始时间', 'err');
+    return;
+  }
+  if (state.timeKind === 'activity') {
+    const aid = state.timeAid;
+    if (!aid) { closeTimeEditor(); return; }
+    const ok = await activitySet('said=' + encodeURIComponent(aid) +
+      '&opening=' + encodeURIComponent(opening) +
+      '&closing=' + encodeURIComponent(closing), true);
+    if (!ok) return;
+    toast(reset ? ('活动 #' + aid + ' 已恢复配置时间') : ('活动 #' + aid + ' 时间已保存'), 'ok');
+    closeTimeEditor();
+    return;
+  }
+  const gid = state.timeGid;
+  if (!gid) { closeTimeEditor(); return; }
+  const ok = await gachaSet('sgid=' + encodeURIComponent(gid) +
+    '&opening=' + encodeURIComponent(opening) +
+    '&closing=' + encodeURIComponent(closing));
+  if (!ok) return;
+  toast(reset ? ('#' + gid + ' 已恢复配置表时间') : ('#' + gid + ' 时间已保存'), 'ok');
+  closeTimeEditor();
+}
+const RATE_DEFAULTS = {sr_foot:92.2, ssr_foot:0.8, sr_char:6, ssr_char:1, featured_share:50};
+const RATE_FIELDS = [
+  ['rateSrFoot', 'sr_foot'], ['rateSsrFoot', 'ssr_foot'],
+  ['rateSrChar', 'sr_char'], ['rateSsrChar', 'ssr_char'],
+  ['rateFeatured', 'featured_share'],
+];
+function rateSum(){
+  return RATE_FIELDS.slice(0, 4).reduce((n, [id]) => n + (parseFloat($('#' + id).value) || 0), 0);
+}
+function updateRateTotal(){
+  const total = rateSum();
+  const el = $('#rateTotal');
+  if (el) { el.textContent = total.toFixed(1) + '%'; el.classList.toggle('bad', Math.abs(total - 100) > 0.05); }
+  const warn = $('#rateWarn');
+  if (warn) warn.textContent = Math.abs(total - 100) > 0.05 ? '（不是 100，服务端按相对权重）' : '';
+}
+function fillRatePools(render){
+  const g = state.gacha; if (!g) return;
+  const sel = $('#ratePool'); if (!sel) return;
+  const old = sel.value || 'default';
+  const pools = (g.pools || []).slice().sort((a,b) => (b.live - a.live) || (a.id - b.id));
+  sel.innerHTML = '<option value="default">全局默认（所有池）</option>' + pools.map(p =>
+    '<option value="' + p.id + '">' + esc(p.name) + ' #' + p.id + (p.custom_rates ? ' · 已覆盖' : '') + '</option>').join('');
+  if (old === 'default' || pools.some(p => String(p.id) === String(old))) sel.value = old;
+  if (render) renderRates();
+}
+function renderRates(){
+  const g = state.gacha; if (!g) return;
+  const key = ($('#ratePool') && $('#ratePool').value) || 'default';
+  const pool = key === 'default' ? null : (g.pools || []).find(p => String(p.id) === String(key));
+  const r = Object.assign({}, RATE_DEFAULTS, key === 'default' ? (g.default_rates || {}) : (pool && pool.rates) || g.default_rates || {});
+  RATE_FIELDS.forEach(([id, k]) => { const el = $('#' + id); if (el) el.value = Number(r[k] || 0).toFixed(1); });
+  const tag = $('#rateTag');
+  if (tag) tag.textContent = key === 'default' ? '全局默认' : ('#' + key + ' 覆盖');
+  updateRateTotal();
+}
+async function saveRates(){
+  const key = ($('#ratePool') && $('#ratePool').value) || 'default';
+  const q = RATE_FIELDS.map(([id, k]) => k + '=' + encodeURIComponent($('#' + id).value || '0')).join('&');
+  const ok = await gachaSet('rgid=' + encodeURIComponent(key) + '&' + q);
+  if (ok) toast(key === 'default' ? '全局爆率已保存' : ('#' + key + ' 爆率已保存'), 'ok');
+}
+async function resetRates(){
+  const key = ($('#ratePool') && $('#ratePool').value) || 'default';
+  if (!confirm((key === 'default' ? '恢复全局官方爆率？' : ('恢复 #' + key + ' 使用全局爆率？')))) return;
+  const ok = await gachaSet('rgid=' + encodeURIComponent(key) + '&rates_reset=1');
+  if (ok) toast('已恢复默认爆率', 'ok');
+}
+function fillPityPools(){
+  const g = state.gacha; if (!g) return;
+  const sel = $('#pityPool'); if (!sel) return;
+  const old = sel.value;
+  const pools = (g.pools || []).slice().sort((a,b) => (b.live - a.live) || (a.id - b.id));
+  sel.innerHTML = '<option value="">请选择卡池</option>' + pools.map(p =>
+    '<option value="' + p.id + '">' + esc(p.name) + ' #' + p.id + (p.live ? ' · 开放' : ' · 未开放') + '</option>').join('');
+  if (old && pools.some(p => String(p.id) === String(old))) sel.value = old;
+}
+
+async function gachaSet(params){
+  try {
+    await api('/api/gacha?' + params, {method:'POST'});
+    await loadGacha();
+    toast('卡池设置已更新', 'ok');
+    return true;
+  } catch (e) { toast('卡池设置失败：' + e.message, 'err'); return false; }
+}
+
+// ---------------- 活动 / 小游戏 ----------------
+function findActivity(aid){
+  return (state.activity && state.activity.activities || []).find(a => String(a.id) === String(aid)) || null;
+}
+async function loadActivity(){
+  try {
+    state.activity = await api('/api/activity');
+    fillActivityTypes();
+    renderActivity();
+  } catch (e) { toast('读取活动失败：' + e.message, 'err'); }
+}
+function fillActivityTypes(){
+  const sel = $('#activityType'); if (!sel) return;
+  const old = state.activityType || '';
+  const types = (state.activity && state.activity.types) || [];
+  sel.innerHTML = '<option value="">全部类型</option>' + types.map(t =>
+    '<option value="' + t.value + '">' + esc(t.label) + '</option>').join('');
+  sel.value = types.some(t => String(t.value) === String(old)) ? old : '';
+  state.activityType = sel.value;
+}
+function activityStatus(a){
+  if (a.forced === 'open') return '强制开放';
+  if (a.forced === 'close') return '强制关闭';
+  if (a.live) return a.native_live ? '开放中' : (a.all ? '活动全开' : '长期开放');
+  return '未开放';
+}
+function renderActivity(){
+  const a = state.activity; if (!a) return;
+  const all = a.activities || [];
+  const ids = new Set(all.map(x => String(x.id)));
+  Array.from(state.selectedActivities).forEach(id => { if (!ids.has(String(id))) state.selectedActivities.delete(id); });
+  const live = all.filter(x => x.live);
+  $('#activityCount').textContent = live.length + ' 个开放 / ' + all.length + ' 个配置';
+  const allBtn = $('#toggleActivityAll');
+  if (allBtn) allBtn.textContent = a.all ? '活动全开：开（点此关闭）' : '活动全开：关（点此开启）';
+  const off = $('#toggleActivityOffline');
+  if (off) off.textContent = state.showAllActivities ? '只看开放' : ('显示未开放 (' + (all.length - live.length) + ')');
+  $('#activityBatchCount').textContent = state.selectedActivities.size;
+  const nowInput = $('#activityNow');
+  if (nowInput && document.activeElement !== nowInput) nowInput.value = toTimeInput(a.now || '');
+  const q = (state.activitySearch || '').trim().toLowerCase();
+  const t = state.activityType;
+  let list = all.filter(x => state.showAllActivities ? true : x.live);
+  if (t !== '') list = list.filter(x => String(x.type) === String(t));
+  if (q) list = list.filter(x =>
+    String(x.id).includes(q) || String(x.cfg_id).includes(q) ||
+    (x.name || '').toLowerCase().includes(q) || (x.type_name || '').toLowerCase().includes(q));
+  list = list.slice().sort((x, y) =>
+    (y.live - x.live) || (Number(x.index || 999999) - Number(y.index || 999999)) || (x.id - y.id));
+  if (!list.length) {
+    $('#activityGrid').innerHTML = '<div class="empty" style="grid-column:1/-1">没有匹配的活动<br><span style="font-size:11px">点上方「显示未开放」或清空搜索</span></div>';
+    return;
+  }
+  $('#activityGrid').innerHTML = list.map(x => {
+    const picked = state.selectedActivities.has(String(x.id));
+    const forced = x.forced === 'open' ? '<span class="force-badge open">强制开放</span>'
+      : x.forced === 'close' ? '<span class="force-badge close">强制关闭</span>' : '';
+    const kind = x.type_name + (x.has_data ? '' : ' · 无数据协议');
+    const timeText = x.custom_time
+      ? (esc(x.opening || '不限') + (x.closing ? (' → ' + esc(x.closing)) : ''))
+      : (a.all ? '活动全开（不看配置日期）'
+               : (esc(x.cfg_opening || '长期开放') + (x.cfg_closing ? (' → ' + esc(x.cfg_closing)) : '')));
+    return '<div class="pool ' + (x.live ? 'live' : 'off') + (picked ? ' picked' : '') + '" data-act="' + x.id + '" title="点击选择；灰色=当前不下发">' +
+      '<div class="pool-top"><span class="pick">' + (picked ? '✓' : '') + '</span><span class="kind">' + esc(kind) + '</span>' + forced +
+        '<span class="live-badge ' + (x.live ? '' : 'off') + '">' + activityStatus(x) + '</span></div>' +
+      '<h3>' + esc(x.name || ('活动 ' + x.id)) + '</h3>' +
+      '<div class="pool-id">#' + x.id + ' · 配置 ' + x.cfg_id + (x.custom_time ? '<span class="custom-tag">自定义时间</span>' : '') + '</div>' +
+      '<div class="pool-up">' + esc(x.type_name) + ' · ' + (x.native_live ? '配置时间内' : '不在配置时间') + '</div>' +
+      '<p class="pool-dates">' + timeText + '</p>' +
+      '<div class="pool-actions">' +
+        '<button class="btn small" data-act-time="' + x.id + '">时间</button>' +
+        '<button class="btn small" data-act-open="' + x.id + '">开</button>' +
+        '<button class="btn small" data-act-close="' + x.id + '">关</button>' +
+        '<button class="btn small" data-act-reset="' + x.id + '">恢复</button>' +
+      '</div></div>';
+  }).join('');
+  $$('#activityGrid .pool').forEach(el => el.onclick = () => {
+    const id = String(el.dataset.act);
+    if (state.selectedActivities.has(id)) state.selectedActivities.delete(id);
+    else state.selectedActivities.add(id);
+    renderActivity();
+  });
+  $$('#activityGrid [data-act-time]').forEach(el => el.onclick = (ev) => {
+    ev.stopPropagation(); openActTimeEditor(el.dataset.actTime);
+  });
+  $$('#activityGrid [data-act-open]').forEach(el => el.onclick = (ev) => {
+    ev.stopPropagation(); activitySet('open=' + encodeURIComponent(el.dataset.actOpen));
+  });
+  $$('#activityGrid [data-act-close]').forEach(el => el.onclick = (ev) => {
+    ev.stopPropagation(); activitySet('close=' + encodeURIComponent(el.dataset.actClose));
+  });
+  $$('#activityGrid [data-act-reset]').forEach(el => el.onclick = (ev) => {
+    ev.stopPropagation(); activitySet('reset=' + encodeURIComponent(el.dataset.actReset));
+  });
+}
+async function activitySet(params, quiet){
+  try {
+    state.activity = await api('/api/activity?' + params, {method:'POST'});
+    fillActivityTypes();
+    renderActivity();
+    if (!quiet) toast('活动设置已更新（在线会话已刷新）', 'ok');
+    return true;
+  } catch (e) { toast('活动设置失败：' + e.message, 'err'); return false; }
+}
+function selectedActivityIds(){ return Array.from(state.selectedActivities); }
+async function batchActivity(kind){
+  const ids = selectedActivityIds();
+  if (!ids.length) { toast('先点选几个活动', 'err'); return; }
+  const lab = {open:'强制开放', close:'强制关闭', reset:'恢复默认'}[kind] || kind;
+  const ok = await activitySet(kind + '=' + encodeURIComponent(ids.join(',')), true);
+  if (ok) toast('已' + lab + ' ' + ids.length + ' 个活动', 'ok');
+}
+async function toggleActivityAll(){
+  const next = !(state.activity && state.activity.all);
+  const ok = await activitySet('all=' + (next ? '1' : '0'), true);
+  if (!ok) return;
+  await loadStage();
+  toast('活动全开已' + (next ? '开启' : '关闭'), 'ok');
+}
+function openActTimeEditor(aid){
+  const x = findActivity(aid); if (!x) return;
+  state.timeKind = 'activity'; state.timeAid = Number(aid); state.timeGid = 0;
+  $('#timeTitle').textContent = '调整活动 #' + aid + ' 的时间';
+  $('#timeSub').textContent = (x.name || '活动') + ' · ' +
+    (x.custom_time ? '当前为自定义时间' : '当前为配置表时间');
+  $('#timeStart').value = x.custom_time ? toTimeInput(x.opening || '') : '';
+  $('#timeEnd').value = x.custom_time ? toTimeInput(x.closing || '') : '';
+  $('#timeModal').hidden = false;
+  setTimeout(() => $('#timeStart').focus(), 30);
+}
+async function applyActivityNow(){
+  const v = $('#activityNow').value ? $('#activityNow').value.replace('T', ' ') : '';
+  const ok = await activitySet(v ? ('now=' + encodeURIComponent(v)) : 'now=', true);
+  if (ok) toast(v ? ('活动时间基准已设为 ' + v) : '活动时间已恢复真实时间', 'ok');
+}
+
+function renderBattle(log){
+  const box = $('#battleList');
+  if (!log || !log.length) {
+    box.innerHTML = '<div class="empty">暂无战斗记录<br><span style="font-size:11px">进副本打一场后会显示伤害结算</span></div>';
+    return;
+  }
+  box.innerHTML = log.slice(-12).reverse().map(x => {
+    if (typeof x === 'string') return '<div class="battle-line">' + esc(x) + '</div>';
+    return '<div class="battle-line">' + esc(JSON.stringify(x)) + '</div>';
+  }).join('');
+}
+async function loadBattle(){
+  try {
+    const uid = state.uid ? ('?uid=' + encodeURIComponent(state.uid)) : '';
+    const r = await api('/api/battle' + uid);
+    renderBattle(r.log || []);
+  } catch (e) {}
+}
+
+async function refreshAll(){
+  try {
+    await refreshStatus();
+    await Promise.all([loadGacha(), loadActivity(), loadBattle()]);
+  } catch (e) {}
+}
+
+// tab + events
+$$('.tab').forEach(b => b.onclick = () => setTab(b.dataset.tab));
+$('#refreshBtn').onclick = () => { refreshAll(); toast('已刷新', 'ok'); };
+$('#restartClientBtn').onclick = restartClient;
+$('#restartServerBtn').onclick = restartServer;
+$$('[data-stage-toggle]').forEach(b => b.onclick = () => toggleStage(b.dataset.stageToggle));
+$('#themeApplyBtn').onclick = () => applyThemeTravel(false);
+$('#themeResetBtn').onclick = () => applyThemeTravel(true);
+$('#resetBeginnerBtn').onclick = () => guideAction('reset_beginner');
+$('#guideResetImages').onclick = () => guideAction('reset_images');
+$('#guideResetBeginner').onclick = () => guideAction('reset_beginner');
+$('#guideResetBlessing').onclick = () => guideAction('reset_blessing');
+$('#guideResetTutorials').onclick = () => guideAction('reset_tutorials');
+$('#guideResetAll').onclick = () => guideAction('reset_all');
+$$('[data-amount]').forEach(b => b.onclick = () => {
+  $('#grantNum').value = b.dataset.amount;
+  $$('[data-amount]').forEach(x => x.classList.toggle('active', x === b));
+});
+$('#itemSearch').oninput = (e) => { state.searching = e.target.value; renderItemGroups(); };
+$('#grantItem').oninput = (e) => { state.item = Number(e.target.value) || 0; renderItemGroups(); };
+$('#grantBtn').onclick = () => grant($('#grantItem').value, $('#grantNum').value, false);
+$$('[data-combo]').forEach(b => b.onclick = () => combo(b.dataset.combo));
+$('#toggleOffline').onclick = () => { state.showAllPools = !state.showAllPools; renderGacha(); };
+$('#ratePool').onchange = renderRates;
+$('#rateSave').onclick = saveRates;
+$('#rateReset').onclick = resetRates;
+RATE_FIELDS.forEach(([id]) => { const el = $('#' + id); if (el) el.oninput = updateRateTotal; });
+$$('[data-rate-preset]').forEach(b => b.onclick = () => {
+  const presets = {
+    official: {sr_foot:92.2, ssr_foot:0.8, sr_char:6, ssr_char:1, featured_share:50},
+    high: {sr_foot:0, ssr_foot:0, sr_char:40, ssr_char:60, featured_share:50},
+    chars: {sr_foot:0, ssr_foot:0, sr_char:50, ssr_char:50, featured_share:50},
+  };
+  const r = presets[b.dataset.ratePreset] || RATE_DEFAULTS;
+  RATE_FIELDS.forEach(([id, k]) => { const el = $('#' + id); if (el) el.value = Number(r[k] || 0).toFixed(1); });
+  updateRateTotal();
+});
+$('#selectLiveBtn').onclick = () => {
+  const all = (state.gacha && state.gacha.pools || []);
+  const shown = state.showAllPools ? all : all.filter(p => p.live);
+  shown.forEach(p => state.selectedPools.add(String(p.id)));
+  renderGacha();
+};
+$('#batchOpenBtn').onclick = batchOpen;
+$('#batchResetBtn').onclick = batchReset;
+$('#batchCloseBtn').onclick = batchClose;
+$('#batchPityBtn').onclick = batchPity;
+$('#batchClearBtn').onclick = () => { state.selectedPools.clear(); renderGacha(); };
+$('#toggleActivityAll').onclick = toggleActivityAll;
+$('#toggleActivityOffline').onclick = () => { state.showAllActivities = !state.showAllActivities; renderActivity(); };
+$('#activitySearch').oninput = (e) => { state.activitySearch = e.target.value; renderActivity(); };
+$('#activityType').onchange = (e) => { state.activityType = e.target.value; renderActivity(); };
+$('#activityNowApply').onclick = applyActivityNow;
+$('#activityNowReset').onclick = () => { $('#activityNow').value = ''; applyActivityNow(); };
+$('#activitySelectLiveBtn').onclick = () => {
+  const all = ((state.activity && state.activity.activities) || []).filter(x => x.live);
+  all.forEach(x => state.selectedActivities.add(String(x.id)));
+  renderActivity();
+};
+$('#activityBatchOpenBtn').onclick = () => batchActivity('open');
+$('#activityBatchResetBtn').onclick = () => batchActivity('reset');
+$('#activityBatchCloseBtn').onclick = () => batchActivity('close');
+$('#activityBatchClearBtn').onclick = () => { state.selectedActivities.clear(); renderActivity(); };
+$('#setPityBtn').onclick = () => {
+  const uid = $('#pityUid').value || state.uid;
+  const gid = $('#pityPool').value;
+  const val = Math.max(0, parseInt($('#pityValue').value, 10) || 0);
+  if (!uid) { toast('先选择玩家', 'err'); return; }
+  if (!gid) { toast('先选择卡池', 'err'); return; }
+  gachaSet('pity=1&uid=' + encodeURIComponent(uid) + '&gid=' + encodeURIComponent(gid) + '&value=' + val);
+};
+$$('[data-pity-preset]').forEach(b => b.onclick = () => { $('#pityValue').value = b.dataset.pityPreset; });
+$('#saveBtn').onclick = async () => {
+  try { await api('/api/save', {method:'POST'}); toast('所有在线存档已保存', 'ok'); } catch (e) { toast('保存失败：' + e.message, 'err'); }
+};
+$('#resetBtn').onclick = async () => {
+  if (!state.uid) { toast('先选择玩家', 'err'); return; }
+  if (!confirm('确认把玩家 #' + state.uid + ' 重置为默认初始存档？此操作不可撤销。')) return;
+  try { await api('/api/reset?uid=' + encodeURIComponent(state.uid), {method:'POST'}); toast('已重置，请重新登录客户端', 'ok'); await refreshStatus(); }
+  catch (e) { toast('重置失败：' + e.message, 'err'); }
+};
+$('#traceBtn').onclick = async () => {
+  const on = !(state.status && state.status.trace);
+  try {
+    await api('/api/trace?on=' + (on ? '1' : '0'));
+    toast('全量追踪已' + (on ? '开启' : '关闭'), 'ok');
+    await refreshStatus();
+    $('#traceBtn').textContent = on ? '关闭追踪' : '开启追踪';
+  } catch (e) { toast('设置失败：' + e.message, 'err'); }
+};
+
+$('#auditOpen').onclick = () => { renderAuditModal(); $('#auditModal').hidden = false; };
+$('#auditClose').onclick = () => { $('#auditModal').hidden = true; };
+$('#auditClose2').onclick = () => { $('#auditModal').hidden = true; };
+$('#auditRefresh').onclick = () => loadAudit(true);
+$('#auditDismiss').onclick = () => { $('#auditBanner').style.display = 'none'; };
+$('#auditModal').onclick = (ev) => { if (ev.target === $('#auditModal')) $('#auditModal').hidden = true; };
+
+$('#timeClose').onclick = closeTimeEditor;
+$('#timeCancel').onclick = closeTimeEditor;
+$('#timeSave').onclick = () => saveTimeEditor(false);
+$('#timeReset').onclick = () => saveTimeEditor(true);
+$('#timeModal').onclick = (ev) => { if (ev.target === $('#timeModal')) closeTimeEditor(); };
+
+async function restartClient(){
+  if (!confirm('重启本机游戏客户端？会关闭当前游戏窗口并重新启动。')) return;
+  try {
+    await api('/api/restart_client', {method:'POST'});
+    toast('客户端重启中，稍等游戏窗口重新出现', 'ok');
+  } catch (e) { toast('重启客户端失败：' + e.message, 'err'); }
+}
+async function restartServer(){
+  if (!confirm('重启本机服务端？所有在线玩家会被断开，游戏客户端需要重新登录。')) return;
+  try {
+    await api('/api/restart_server', {method:'POST'});
+    toast('服务端重启中，约 3 秒后刷新页面', 'ok');
+  } catch (e) {
+    // 服务端可能在返回响应前就退出了，仍提示刷新
+    toast('服务端正在重启，3 秒后刷新页面', 'ok');
+  }
+  setTimeout(() => location.reload(), 3500);
+}
+
+(async function init(){
+  const qp = new URLSearchParams(location.search);
+  if (qp.get('tab')) setTab(qp.get('tab'));
+  await loadMeta();
+  await loadStage();
+  await loadThemes();
+  await loadAudit();
+  await refreshAll();
+  setInterval(refreshStatus, 5000);
+  setInterval(loadBattle, 8000);
+})();
+</script>
+</body>
+</html>

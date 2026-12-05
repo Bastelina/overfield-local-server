@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+*.pyd
+*.so
+*.log
+*.tmp
+*.bak*
+data/
+logs/
+build/
+.gradle/
+local.properties
+**/本地UID.txt
+**/ic_launcher.png
+launcher.settings.json
+android/app/src/main/assets/server_payload.zip
+android/app/build/

@@ -1,0 +1,47 @@
+plugins {
+    id 'com.android.application'
+    id 'com.chaquo.python'
+}
+
+android {
+    namespace 'com.overfield.mobileserver'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.overfield.mobileserver'
+        minSdk 24
+        targetSdk 33
+        versionCode 1
+        versionName '1.0'
+
+        ndk {
+            // 手机是 arm64-v8a；只打这一个 ABI，减小体积
+            abiFilters 'arm64-v8a'
+        }
+    }
+
+    buildTypes {
+        debug {
+            debuggable true
+        }
+        release {
+            minifyEnabled false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    lint {
+        abortOnError false
+        checkReleaseBuilds false
+    }
+}
+
+chaquopy {
+    defaultConfig {
+        version = '3.12'
+    }
+}
