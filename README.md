@@ -74,8 +74,7 @@ python out\server_skel\log_sink.py
    ```
 
 产物：`android/app/build/outputs/apk/debug/app-debug.apk`。
-`android/app/src/main/assets/server_payload.zip` 由脚本生成，已在 `.gitignore` 中忽略，
-不要提交。
+`android/app/src/main/assets/server_payload.zip` 由脚本生成，已在 `.gitignore` 中忽略。
 App 只接管 11001；游戏客户端的 dispatch / SDK / log 仍由客户端进程提供。
 
 ## 目录
