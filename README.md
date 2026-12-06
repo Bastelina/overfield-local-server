@@ -32,7 +32,7 @@ Android 版把 `out/game_server`、`out/server_skel` 和配置表打成 payload�
 - `protobuf` 7.x（Python）
 - 自备 `config_json`（游戏配置表）和 `analysis`（协议描述数据）
 - 自备合法游戏客户端；本仓库不提供客户端、资源或按需补全包
-- 资源配置：理论可以兼容所有服务器的资源（前提是配置表没有被大改）
+- 资源配置：理论可以兼容所有服务器的资源
 
 ## PC 启动
 
